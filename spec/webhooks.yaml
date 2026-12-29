@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Webhooks
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/webhooks
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description: Os parametros são passados na url (query string). A ação
+        retorna uma coleção paginada de webhooks.
+
+
+        O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/Cursor"
+        - name: is_active
+          in: query
+          example: 1
+          schema:
+            type: number
+            enum: [0, 1]
+        - name: name
+          in: query
+          example: "webhook name"
+          schema:
+            type: string
+        - name: type
+          in: query
+          example: "transaction"
+          schema:
+            type: string
+            enum: ["transaction", "subscription"]
+        - name: url
+          in: query
+          example: "https://example.com"
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookList"
+  /{id}:
+    get:
+      summary: Consultar
+      description: Consulta um webhook partir de seu código.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/WebhookId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Webhook"
+  /{id}/activities:
+    get:
+      summary: Atividades
+      description: Consulta as atividades de um webhook.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/WebhookId"
+        - $ref: "#/components/parameters/Cursor"
+        - name: created_at_ini
+          in: query
+          description: "Data inicial do período (formato YYYY-MM-DD). Obrigatória quando `created_at_end` é informada e deve ser menor ou igual a ela. O período máximo entre as datas é de 365 dias. Se nenhuma data for informada, retorna os últimos 6 meses."
+          example: "2024-01-01"
+          schema:
+            type: string
+            format: date
+        - name: created_at_end
+          in: query
+          description: "Data final do período (formato YYYY-MM-DD). Obrigatória quando `created_at_ini` é informada e deve ser maior ou igual a ela. O período máximo entre as datas é de 365 dias."
+          example: "2024-06-30"
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityList"
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    WebhookId:
+      name: id
+      in: path
+      description: ID do Webhook
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+  schemas:
+    Webhook:
+      type: object
+      properties:
+        associate_all:
+          type: number
+          example: 0
+        concurrent:
+          type: number
+          example: 5
+        created_at:
+          type: number
+          example: 1707385000
+        id:
+          type: string
+          example: 9b4927a4-67d0-447b-bc3c-9755430f5c24
+        is_active:
+          type: number
+          example: 1
+        marketplaces:
+          type: array
+          items:
+            type: string
+          example:
+            - marketplace 1
+            - marketplace 2
+        name:
+          type: string
+          example: Name
+        products:
+          type: array
+          items:
+            type: string
+          example:
+            - 9b4927a4-67d0-447b-bc3c-9755430f5c24
+            - 9b4927a4-67d0-447b-bc3c-9755430f5c24
+        status:
+          type: array
+          items:
+            type: string
+          example:
+            - active
+        type:
+          type: string
+          example: subscription
+        updated_at:
+          type: number
+          example: 1708446187,
+        url:
+          type: string
+          example: https://example.com
+    WebhookList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Webhook"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    Activity:
+      type: object
+      properties:
+        activity_id:
+          type: string
+          example: 9b67cdf6-9582-4aa6-a757-aefd0f9d7429,
+        queued_at:
+          type: number
+          example: 1709634897,
+        started_at:
+          type: number
+          example: 1709634897,
+        finished_at:
+          type: number
+          example: 1709634897,
+        data:
+          type: string
+        webhook_id:
+          type: string
+          example: 9b495283-ebb6-4014-8b7b-dadd91f6471d,
+        type:
+          type: string
+          example: webhook_integration
+        created_at:
+          type: number
+          example: 1709634897
+    ActivityList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50

@@ -1,0 +1,359 @@
+openapi: 3.0.3
+info:
+  title: Users
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/users
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description: >-
+        A ação retorna uma coleção paginada de usuários.
+
+        O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: name
+          in: query
+          description: Nome do usuário
+          schema:
+            type: string
+          example: "Nome do usuário"
+        - name: email
+          in: query
+          description: Email do usuário
+          schema:
+            type: string
+          example: user@example.com
+        - name: is_admin
+          description: Define tipo de usuários. 0 - apenas não administradores, 1 - apenas administradores, all - todos os usuários (valor por defeito).
+          in: query
+          schema:
+            oneOf:
+              - type: integer
+              - type: string
+            enum:
+              - 0
+              - 1
+              - all
+          example: 1
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserList"
+  /{id}:
+    get:
+      summary: Consultar (ID)
+      description: Pode consultar um usuário usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+    delete:
+      summary: Apagar usuário
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                  description: Transferir propriedade para este usuário
+                  example: 9a29ac9e-f192-4984-8873-75eb8027b608
+      responses:
+        "200":
+          description: OK
+  /{id}/activities:
+    get:
+      summary: Atividades
+      description: Atividades do usuário. Devolve 50 items por página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/UserId"
+        - name: created_at_ini
+          in: query
+          description: "Data inicial do período (formato YYYY-MM-DD). Obrigatória quando `created_at_end` é informada e deve ser menor ou igual a ela. O período máximo entre as datas é de 365 dias. Se nenhuma data for informada, retorna os últimos 6 meses."
+          example: "2024-01-01"
+          schema:
+            type: string
+            format: date
+        - name: created_at_end
+          in: query
+          description: "Data final do período (formato YYYY-MM-DD). Obrigatória quando `created_at_ini` é informada e deve ser maior ou igual a ela. O período máximo entre as datas é de 365 dias."
+          example: "2024-06-30"
+          schema:
+            type: string
+            format: date
+        - name: offset
+          in: query
+          schema:
+            type: integer
+          example: 50
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityList"
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    UserId:
+      name: id
+      in: path
+      description: ID do usuário
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJuYW1lIjoiSm9hbyBTaWx2YSIsImlkIjoiOWEyOWFjOWUtZjE5Mi00OTg0LTg4NzMtNzllYjgwMjZhNjA4IiwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ==
+  schemas:
+    UserList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoiSm9hbyBTaWx2YSIsImlkIjoiOWEyOWFjOWUtZjE5Mi00OTg0LTg4NzMtNzllYjgwMjZhNjA4IiwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ==
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: null
+        total_rows:
+          type: number
+          example: 25
+    User:
+      type: object
+      properties:
+        email:
+          type: string
+          example: user@example.com
+        id:
+          type: string
+          example: 9333ee25-64b5-4bd4-a0fd-4f35f95eb7cf
+        is_admin:
+          type: integer
+          enum: [0, 1]
+          example: 0
+        name:
+          type: string
+          example: "Nome do Usuário"
+        roles:
+          type: array
+          example: ["admin"]
+        two_factor_auth:
+          type: integer
+          enum: [0, 1]
+          example: 1
+        two_factor_auth_type:
+          type: string
+          enum:
+            - "app"
+            - "email"
+          example: "email"
+    UserDetail:
+      type: object
+      properties:
+        email:
+          type: string
+          example: user@example.com
+        email_is_deliverable:
+          type: integer
+          enum: [0, 1]
+          example: 1
+        id:
+          type: string
+          example: 9333ee25-64b5-4bd4-a0fd-4f35f95eb7cf
+        is_admin:
+          type: integer
+          enum:
+            - 0
+            - 1
+          example: 0
+        name:
+          type: string
+          example: "Nome do Usuário"
+        roles:
+          type: array
+          example:
+            [
+              "9ae2bf17-8f83-42ef-aff9-8d02d0f94047",
+              "9dcb6d68-95ee-4f95-b70d-043ffeb77f56",
+            ]
+        settings:
+          type: object
+          properties:
+            approved_transactional_email:
+              type: integer
+              enum: [0, 1]
+              example: 0,
+            daily_stats_email:
+              type: integer
+              enum: [0, 1]
+              example: 0
+            dark_mode:
+              type: integer
+              enum: [0, 1]
+              example: 0,
+            language:
+              type: string
+              example: "pt-pt"
+            pending_transactional_email:
+              type: integer
+              enum: [0, 1]
+              example: 0,
+            two_factor_auth:
+              type: integer
+              enum: [0, 1]
+              example: 1
+            two_factor_auth_type:
+              type: string
+              enum: ["app", "email"]
+              example: "email"
+            can_use_mobile_app:
+              type: integer
+              enum: [0, 1]
+              example: 1
+    Activity:
+      type: object
+      properties:
+        activity_id:
+          type: string
+          example: 9b67cdf6-9582-4aa6-a757-aefd0f9d7429,
+        causer:
+          type: object
+          properties:
+            email:
+              type: string
+              example: causer@example.com
+            id:
+              type: string
+              example: 9b67cdf6-9582-4aa6-a757-aefd0f9d7439,
+            name:
+              type: string
+              example: Causer Name
+        created_at:
+          type: number
+          example: 1709634897,
+        impersonator:
+          type: object
+          properties:
+            email:
+              type: string
+              nullable: true
+              example: null
+            id:
+              type: string
+              nullable: true
+              example: null
+            name:
+              type: string
+              nullable: true
+              example: null
+        infrastructure:
+          type: object
+          properties:
+            city:
+              type: string
+            city_lat_long:
+              type: string
+            cloud:
+              type: object
+              properties:
+                instance:
+                  type: boolean
+                  example: false
+                memory:
+                  type: boolean
+                  example: false
+                project:
+                  type: boolean
+                  example: false
+                service:
+                  type: boolean
+                  example: false
+                version:
+                  type: boolean
+                  example: false
+            country:
+              type: string
+              example: "BR"
+            facebook_browser_id:
+              type: string
+              example: "fb.1.1743058215787.490398730526501705"
+            ga_id:
+              type: string
+              example: "GA1.1.1133700940.1643158215"
+            ip:
+              type: string
+              example: "127.0.0.1"
+            region:
+              type: string
+              example: ""
+            user_agent:
+              type: string
+              example: "user_agent_string"
+        object_id:
+          example: "9ae28dc0-11f9-48e4-8a1d-861bd265583f"
+        type:
+          type: string
+          example: "user_login"
+    ActivityList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Activity"

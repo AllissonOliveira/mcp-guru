@@ -1,0 +1,1053 @@
+openapi: 3.0.3
+info:
+  title: Products
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/products
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description:
+        Pode pesquisar produtos usando esta ação. Os parametros são passados na
+        url (query string). A ação retorna uma coleção paginada de produtos. O
+        valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: cursor
+          in: query
+          example: eyJpc19oaWRkZW4iOmZhbHNlLCJuYW1lIjoiUHJvZHV0byBQYWdhck1lICsgUmV2b2x1dCIsImlkIjoiOWM4NmYzMzUtYjI4Ny00NWUwLWI5ZjctNjc0MGZkOWI5YjM5IiwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ
+          schema:
+            type: string
+        - name: is_hidden
+          in: query
+          description: Está oculto
+          example: 0
+          schema:
+            type: number
+            enum: [0, 1]
+        - name: is_trackable
+          in: query
+          description: Pode ser usado em rastreamentos
+          example: 0
+          schema:
+            type: number
+            enum: [0, 1]
+        - name: marketplace_id
+          in: query
+          description: Código do Marketplace
+          example: 123456
+          schema:
+            type: string
+        - name: markteplaces
+          in: query
+          style: form
+          explode: true
+          description: Nome do Marketplace
+          example: pagarme
+          schema:
+            type: array
+            items:
+              type: string
+        - name: name
+          in: query
+          description: Nome do Produto
+          example: Nome do Produto
+          schema:
+            type: string
+        - name: type
+          in: query
+          description: <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-tipos-produto">Tipo do Produto</a>
+          example: product
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductList"
+  /{product_id}:
+    get:
+      summary: Consultar
+      description: Pode consultar um produto.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+  /{product_id}/checkout-options/appearance:
+    get:
+      summary: Opções de checkout - Produto - Aparência
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsAppearance"
+  /{product_id}/checkout-options/content:
+    get:
+      summary: Opções de checkout - Produto - Conteúdo
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsContent"
+  /{product_id}/checkout-options/emails:
+    get:
+      summary: Opções de checkout - Produto - Emails
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsEmails"
+  /{product_id}/checkout-options/order-bump:
+    get:
+      summary: Opções de checkout - Produto - Order Bump
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsOrderBump"
+  /{product_id}/checkout-options/pixels:
+    get:
+      summary: Opções de checkout - Produto - Pixels
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsPixels"
+  /{product_id}/checkout-options/redirects:
+    get:
+      summary: Opções de checkout - Produto - Redirecionamento
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsRedirect"
+  /{product_id}/offers:
+    get:
+      summary: Listar ofertas
+      description: Pode listar as ofertas de um produto usando esta ação. A ação
+        retorna uma coleção paginada de ofertas.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - name: cursor
+          in: query
+          example: eyJuYW1lIjoib2ZmZXIgbmFtZSIsImlkIjoiZDY2YmUwZWEtZmE2My00YzljLTk1YWUtNWRkMjc5ZWU1MDI0IiwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ==
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfferList"
+  /{product_id}/offers/{offer_id}:
+    get:
+      summary: Consultar
+      description: Pode consultar um produto.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+  /{product_id}/offers/{offer_id}/availability:
+    patch:
+      summary: Ativar/Desativar Ofertas
+      description: Pode ativar/desativar uma oferta.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_active:
+                  type: number
+                  example: 1
+                  enum: [0, 1]
+              required:
+                - is_active
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: 8f3bc6fd-64c9-4b2d-b067-9e9f96f870be
+                  is_active:
+                    type: number
+                    example: 1
+                  name:
+                    type: string
+                    example: Bluetooth Smart Watch men Q18 » Black / Box and 8G TF Card
+                  product_id:
+                    type: string
+                    example: 8f3bc6fd-638d-4de8-82e0-690a5b38acda
+  /{product_id}/offers/{offer_id}/checkout-options/appearance:
+    get:
+      summary: Opções de checkout - Oferta - Aparência
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsAppearance"
+  /{product_id}/offers/{offer_id}/checkout-options/content:
+    get:
+      summary: Opções de checkout - Oferta - Conteúdo
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsContent"
+  /{product_id}/offers/{offer_id}/checkout-options/emails:
+    get:
+      summary: Opções de checkout - Oferta - Emails
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsEmails"
+  /{product_id}/offers/{offer_id}/checkout-options/order-bump:
+    get:
+      summary: Opções de checkout - Oferta - Order Bump
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsOrderBump"
+  /{product_id}/offers/{offer_id}/checkout-options/pixels:
+    get:
+      summary: Opções de checkout - Oferta - Pixels
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsPixels"
+  /{product_id}/offers/{offer_id}/checkout-options/redirects:
+    get:
+      summary: Opções de checkout - Oferta - Redirecionamento
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOptionsRedirect"
+  /{product_id}/offers/{offer_id}/subscription-options:
+    get:
+      summary: Opções de subscrição - Oferta
+      description: Obter opções de subscrição de uma oferta
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/OfferId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionOptions"
+  /{product_id}/subscription-options:
+    get:
+      summary: Opções de subscrição - Produto
+      description: Obter opções de subscrição de um produto
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/ProductId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionOptions"
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    ProductId:
+      name: product_id
+      in: path
+      description: ID do produto
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+    OfferId:
+      name: offer_id
+      in: path
+      description: ID da oferta
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+  schemas:
+    Product:
+      type: object
+      properties:
+        created_at:
+          type: number
+          example: 1629485709
+        group:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "97c2b6b4-ce32-4782-8361-97fe454ac414"
+            name:
+              type: string
+              example: "grupo de teste"
+        id:
+          type: string
+          example: "94336bb0-5ed6-492a-a2e2-7ff9d9c6c498"
+        is_deletable:
+          type: number
+          example: 0,
+        is_hidden:
+          type: number
+          example: 0
+        is_trackable:
+          type: number
+          example: 0
+        marketplace_id:
+          type: string
+          example: "1629485684"
+        marketplace_name:
+          type: string
+          example: "adyen"
+        name:
+          type: string
+          example: "teste adien"
+        producer:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "8bc4c8c3-fee8-4ece-9f7c-c0eff2923149"
+            name:
+              type: string
+              example: "(Nome Da Minha Empresa)"
+        type:
+          type: string
+          example: "product"
+        updated_at:
+          type: number
+          example: 1659121224
+    ProductList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJpc19oaWRkZW4iOmZhbHNlLCJuYW1lIjoiUHJvZHV0byBQYWdhck1lICsgUmV2b2x1dCIsImlkIjoiOWM4NmYzMzUtYjI4Ny00NWUwLWI5ZjctNjc0MGZkOWI5YjM5IiwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    Offer:
+      type: object
+      properties:
+        cash_discount:
+          type: number
+          example: 0
+        checkout_url:
+          type: string
+          example: https://clkdmg.site/subscribe/galaxpay-assinatura-de-testes-com-trial
+        created_at:
+          type: number
+          example: 1646759411
+        currency:
+          type: string
+          example: BRL
+        friendly_url:
+          type: string
+          example: galaxpay-assinatura-de-testes-com-trial
+        id:
+          type: string
+          example: 95c59af9-bd90-4970-bfef-3a060de8c53e
+        installments:
+          type: object
+          properties:
+            automatic:
+              type: number
+              example: 0
+            default:
+              type: number
+              example: 1
+            interest_rate:
+              type: number
+              example: 0
+            max_with_interest:
+              type: number
+              example: 1
+            max_without_interest:
+              type: number
+              example: 1
+        is_active:
+          type: number
+          example: 1
+        is_deletable:
+          type: number
+          example: 0
+        name:
+          type: string
+          example: galaxpay assinatura de testes com trial
+        payment_types:
+          type: array
+          items:
+            type: string
+            example:
+              - credit_card
+              - billet
+              - pix
+        plan:
+          type: object
+          properties:
+            cycles:
+              type: number
+              example: 0
+            discount:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 0
+                cycles:
+                  type: number
+                  example: 0
+            increment:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 0
+                cycles:
+                  type: number
+                  example: 0
+            interval:
+              type: number
+              example: 1
+            interval_type:
+              type: string
+              example: month
+            provider:
+              type: string
+              example: guru
+            split_cycles:
+              type: number
+              example: 0
+            trial_days:
+              type: number
+              example: 0
+        units_per_sale:
+          type: number
+          example: 1
+        shipment:
+          type: object
+          properties:
+            is_fixed:
+              type: number
+              example: 1
+            dimensions:
+              type: object
+              properties:
+                height:
+                  type: number
+                  example: 0
+                width:
+                  type: number
+                  example: 0
+                length:
+                  type: number
+                  example: 0
+                weight:
+                  type: number
+                  example: 0
+            default:
+              type: object
+              properties:
+                carrier:
+                  nullable: true
+                  type: string
+                  example: null
+                shipping:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      example: fixed
+                    name:
+                      type: string
+                      example: Standard
+                    value:
+                      type: number
+                      example: 0
+                companies:
+                  nullable: true
+                  type: string
+                  example: null
+            one_click:
+              type: object
+              properties:
+                carrier:
+                  nullable: true
+                  type: string
+                  example: null
+                shipping:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      example: fixed
+                    name:
+                      type: string
+                      example: Standard
+                    value:
+                      type: number
+                      example: 0
+                companies:
+                  nullable: true
+                  type: string
+                  example: null
+        updated_at:
+          type: number
+          example: 1659292448
+        value:
+          type: number
+          example: 97
+    OfferList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Offer"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoib2ZmZXIgbmFtZSIsImlkIjoiZDY2YmUwZWEtZmE2My00YzljLTk1YWUtNWRkMjc5ZWU1MDI0IiwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ==
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    SubscriptionOptions:
+      type: object
+      properties:
+        checkout_show_automatically:
+          type: number
+          enum: [0, 1]
+          example: 1
+        checkout_show_increment_and_discount:
+          type: number
+          enum: [0, 1]
+          example: 1
+        checkout_show_interval:
+          type: number
+          enum: [0, 1]
+          example: 1
+        checkout_show_total_cycles:
+          type: number
+          enum: [0, 1]
+          example: 0
+        contact_can_cancel:
+          type: number
+          enum: [0, 1]
+          example: 1
+        contact_can_change_payment_type:
+          type: number
+          enum: [0, 1]
+          example: 1
+        contact_can_change_plan:
+          type: number
+          enum: [0, 1]
+          example: 1
+        upgrade_plan_method:
+          type: string
+          enum: ["total", "prorata", "next_cycle", "plans_value_diff"]
+          example: "prorata"
+        days_until_reprocess:
+          type: number
+          enum: [2, 3, 4]
+          example: 3
+        send_transactional_emails:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_active:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_automatic_renewal:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_renewed:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_canceled:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_card_expiration:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_pastdue:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_trial:
+          type: number
+          enum: [0, 1]
+          example: 0
+        should_expire_after_max_tries:
+          type: number
+          enum: [0, 1]
+          example: 1
+        should_send_pixel_events:
+          type: number
+          enum: [0, 1]
+          example: 1
+        track_lead_cycle:
+          type: number
+          enum: [0, 1]
+          example: 1
+        tracking_id:
+          type: string
+          example: 9a2f5da6-f1d1-4949-b831-d568dafb400d
+        trial_days:
+          type: number
+          example: 0
+        tries_before_expire:
+          type: number
+          example: 3
+        split_cycles:
+          type: number
+          example: 0
+    CheckoutOptionsAppearance:
+      type: object
+      properties:
+        colors:
+          type: string
+          example: "#EDF0FC,#B2C3F9,#F8F9FE,#8470F2,#AAAEB3,#C0382B,#F39C19,#FFFFFF,#8470F2,#96A3BD,#8470F2,#1DC4E9,#FFFFFF,#FFFFFF,#777777,#FFBA47,#FA5D5D,#8BC34A,#AAAEB3,#8470F2,#1DC4E9,#8470F2,#1DC4E9,#8470F2,#FFFFFF,#F9F9F9,#777777,#777777,#FFFFFF,#777777"
+        font_family:
+          type: string
+          example: "Inter, sans serif"
+        convert_currency_value:
+          type: number
+          enum: [0, 1]
+          example: 1
+        expand_header:
+          type: number
+          enum: [0, 1]
+          example: 1
+        has_company_name:
+          type: number
+          enum: [0, 1]
+          example: 1
+        has_double_address_validation:
+          type: number
+          enum: [0, 1]
+          example: 0
+        has_double_email_validation:
+          type: number
+          enum: [0, 1]
+          example: 0
+        has_recaptcha_validation:
+          type: number
+          enum: [0, 1]
+          example: 1
+        hide_document_if_possible:
+          type: number
+          enum: [0, 1]
+          example: 0
+        hide_secure_payment:
+          type: number
+          enum: [0, 1]
+          example: 0
+        hide_shipping_cost:
+          type: number
+          enum: [0, 1]
+          example: 0
+        highlight_installments:
+          type: number
+          enum: [0, 1]
+          example: 0
+        installments_option:
+          type: string
+          enum: ["none", "selected", "max"]
+          example: "none"
+        size_option:
+          type: string
+          enum: ["small", "medium", "large"]
+          example: "none"
+        position_option:
+          type: string
+          enum: ["top", "bottom", "both"]
+          example: "none"
+        redirect_if_not_approved:
+          type: number
+          enum: [0, 1]
+          example: 0
+        company_name_required:
+          type: number
+          enum: [0, 1]
+          example: 1
+        show_coupon:
+          type: number
+          enum: [0, 1]
+          example: 0
+        show_value_with_interest:
+          type: number
+          enum: [0, 1]
+          example: 1
+        show_generic_interest_rate:
+          type: number
+          enum: [0, 1]
+          example: 0
+        version:
+          type: string
+          enum: ["v5", "v5b"]
+          example: "v5b"
+        has_tax_included:
+          type: number
+          enum: [0, 1]
+          example: 0
+        has_tax_calculation:
+          type: number
+          enum: [0, 1]
+          example: 1
+        process_without_address:
+          type: number
+          enum: [0, 1]
+          example: 0
+        can_process_without_address:
+          type: number
+          enum: [0, 1]
+          example: 0
+        has_settings_hash:
+          type: number
+          enum: [0, 1]
+          example: 0
+    CheckoutOptionsContent:
+      type: object
+      properties:
+        favicon_url:
+          type: string
+          example: "https://example.com/example.png"
+        image_url:
+          type: string
+          example: "https://example.com/example.png"
+        name:
+          type: string
+          example: "Nome da Loja"
+        email:
+          type: string
+          example: "user@example.com"
+        whatsapp:
+          type: object
+          properties:
+            local_code:
+              type: string
+              example: "351"
+            number:
+              type: string
+              example: "919999999"
+        telegram_username:
+          type: string
+          example: "username"
+        privacy_policy_url:
+          type: string
+          example: "https://example.com/privacy.html"
+        terms_url:
+          type: string
+          example: "https://example.com/terms.html"
+        disclaimer:
+          type: string
+          example: null
+        billet_days:
+          type: number
+          example: 3
+        pix_days:
+          type: number
+          example: 3
+        soft_descriptor:
+          type: string
+          example: "soft_descriptor"
+    CheckoutOptionsEmails:
+      type: object
+      properties:
+        send_transactional_emails:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_abandoned:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_approved:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_billet_printed:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_canceled:
+          type: number
+          enum: [0, 1]
+          example: 1
+        send_transactional_emails_expired:
+          type: number
+          enum: [0, 1]
+          example: 0
+        send_transactional_emails_pending:
+          type: number
+          enum: [0, 1]
+          example: 0
+        send_transactional_emails_refunded:
+          type: number
+          enum: [0, 1]
+          example: 0
+    CheckoutOptionsOrderBump:
+      type: object
+      properties:
+        credit_card_only:
+          type: number
+          enum: [0, 1]
+          example: 0
+        max_offers:
+          type: number
+          example: 2
+        should_add_value_to_total:
+          type: number
+          enum: [0, 1]
+          example: 1
+        show_order_bump_installments:
+          type: number
+          enum: [0, 1]
+          example: 0
+        sub_title:
+          type: string
+          example: "Sub Title"
+        title:
+          type: string
+          example: "Title"
+    CheckoutOptionsPixels:
+      type: object
+      properties:
+        google_analytics:
+          type: string
+        facebook_pixel:
+          type: string
+        facebook_pixels:
+          type: array
+          items:
+            type: string
+        google_ads_account:
+          type: string
+        google_ads_conversion:
+          type: string
+        propeller_ads_conversion:
+          type: number
+        google_tag_manager:
+          type: string
+        purchase_pixel_for_pending:
+          type: number
+          enum: [0, 1]
+          example: 0
+        pending_value_rate:
+          type: number
+          example: 50
+    CheckoutOptionsRedirect:
+      type: object
+      properties:
+        baloto_url:
+          type: string
+        canceled_url:
+          type: string
+        confirmation_url:
+          type: string
+        efecty_url:
+          type: string
+        multibanco_url:
+          type: string
+        multicaja_url:
+          type: string
+        offline_payment_url:
+          type: string
+        offline_url:
+          type: string
+        oxxo_pay_url:
+          type: string
+        oxxo_url:
+          type: string
+        pagoefectivo_url:
+          type: string
+        paycash_url:
+          type: string
+        pix_url:
+          type: string
+        safetypay_url:
+          type: string
+        sencilito_url:
+          type: string
+        servipag_url:
+          type: string
+        spei_url:
+          type: string
+        trial_url:
+          type: string
+        webpay_url:
+          type: string

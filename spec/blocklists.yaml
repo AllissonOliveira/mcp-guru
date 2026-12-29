@@ -1,0 +1,203 @@
+openapi: 3.0.3
+info:
+  title: Block lists
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/blocklists
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description: Pode pesquisar bloqueios usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: type
+          in: query
+          description: <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-tipos-bloqueio">Tipo de bloqueio</a>
+          schema:
+            type: string
+            enum:
+              - all
+              - document
+              - email
+              - ip
+          required: true
+        - name: value
+          in: query
+          description: Valor do bloqueio
+          schema:
+            type: string
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockList"
+    post:
+      summary: Criar um bloqueio
+      description: Pode consultar um bloqueio usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - document
+                    - email
+                    - ip
+                  example: email
+                value:
+                  type: string
+                  example: "user@example.com"
+                reason:
+                  type: string
+                  example: "Block reason"
+              required:
+                - type
+                - value
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Block"
+  /{id}:
+    get:
+      summary: Consultar
+      description: Pode consultar um bloqueio usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/BlockId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Block"
+    put:
+      summary: Atualizar um bloqueio
+      description: Pode atualizar um bloqueio usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/BlockId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - document
+                    - email
+                    - ip
+                  example: email
+                value:
+                  type: string
+                  example: "user@example.com"
+                reason:
+                  type: string
+                  example: "Block reason"
+              required:
+                - type
+                - value
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Block"
+    delete:
+      summary: Apagar bloqueio
+      description: Pode apagar um bloqueio usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/BlockId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        "200":
+          description: OK
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    BlockId:
+      name: id
+      in: path
+      description: ID do bloqueio
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+  schemas:
+    BlockList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Block"
+    Block:
+      type: object
+      properties:
+        client_id:
+          type: string
+          example: "9d4c0e87-7bc5-402d-a1b5-ae2cbb442913"
+        created_at:
+          type: integer
+          example: 1750157184
+        id:
+          type: string
+          example: "67443a82-40b7-49ea-8aca-3efa8e282d0b"
+        reason:
+          type: string
+          example: "Block reason"
+        type:
+          type: string
+          enum:
+            - document
+            - email
+            - ip
+        updated_at:
+          type: integer
+          example: 1750157184
+        value:
+          type: string
+          example: "user@example.com"

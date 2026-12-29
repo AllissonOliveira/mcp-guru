@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: Trackings - Custo com Tráfego
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/trackings
+paths:
+  /trafficcost:
+    get:
+      summary: Pesquisar
+      description:
+        Os parametros são passados na url (query string). A ação retorna uma
+        coleção paginada de custos com tráfego
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: clicked_at_ini
+          in: query
+          required: true
+          description: Data de início
+          example: "2023-01-01"
+          schema:
+            type: string
+        - name: clicked_at_end
+          in: query
+          required: true
+          description: Data de final
+          example: "2023-12-31"
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Cursor"
+        - name: products
+          in: query
+          style: form
+          explode: true
+          description: Lista de IDs dos produtos
+          schema:
+            type: array
+            items:
+              type: string
+        - name: users
+          in: query
+          style: form
+          explode: true
+          description: Proprietários
+          schema:
+            type: array
+            items:
+              type: string
+        - name: publishers
+          in: query
+          style: form
+          explode: true
+          description: Origem do tráfego
+          schema:
+            type: array
+            items:
+              type: string
+        - name: tracking_name
+          in: query
+          description: Nome
+          schema:
+            type: string
+        - name: types
+          in: query
+          style: form
+          explode: true
+          description: Tipo
+          schema:
+            type: array
+            items:
+              type: string
+        - name: utm_campaign
+          in: query
+          description: UTM campaign
+          schema:
+            type: string
+        - name: utm_content
+          in: query
+          description: UTM content
+          schema:
+            type: string
+        - name: utm_medium
+          in: query
+          description: medium
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrafficCostList"
+  /trafficcost/{id}:
+    put:
+      summary: Atualizar
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: id
+          in: path
+          required: true
+          description: ID do custo com tráfego
+          schema:
+            type: string
+          example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                traffic_cost:
+                  type: number
+                  example: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrafficCost"
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+  schemas:
+    TrafficCost:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 6e46401e-abad-4c06-8657-d84d447becbf
+        clicked_at:
+          type: string
+          example: "2023-08-02"
+        traffic_cost:
+          type: number
+          example: 50
+        campaign_clicks:
+          type: number
+          example: 10
+        name:
+          type: string
+          example: "Name"
+        publisher:
+          type: string
+          example: "Publisher name"
+        type:
+          type: string
+          example: "campaign"
+        tracking_id:
+          type: string
+          example: 6e46401e-abad-4c06-8657-d84d447becbf
+        father_id:
+          type: string
+          example: 6e46401e-abad-4c06-8657-d84d447becbf
+        utm_campaign:
+          type: string
+          example: "utm_campaign"
+        utm_medium:
+          type: string
+          example: "utm_medium"
+        utm_term:
+          type: string
+          example: "utm_term"
+        utm_content:
+          type: string
+          example: "utm_content"
+    TrafficCostList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrafficCost"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 20
+        previous_cursor:
+          type: string
+          example: null

@@ -1,0 +1,2474 @@
+openapi: 3.0.3
+info:
+  title: Subscriptions
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/subscriptions
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description:
+        Os parametros são passados na url (query string). O valor `total_rows`
+        é apenas apresentado na primeira página.
+
+
+        O periodo entre datas (cancelled_at, last_status_at, next_cycle_at,
+        started_at e trial_finished_at) não poderá ser maior que 180 dias.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: cancel_at_cycle_end
+          in: query
+          description: Cancelar ao final do ciclo
+          schema:
+            type: number
+            enum: [0, 1]
+          example: 1
+        - name: cancelled_at_ini
+          in: query
+          description: Data de cancelamento inicial
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: cancelled_at_end
+          in: query
+          description: Data de cancelamento final
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: charged_times_ini
+          in: query
+          description: Quantidade de cobranças inicial
+          schema:
+            type: number
+          example: 1
+        - name: charged_times_end
+          in: query
+          description: Quantidade de cobranças final
+          schema:
+            type: number
+          example: 2
+        - name: contact_id
+          in: query
+          description: ID do contato
+          schema:
+            type: string
+          example: 853bb3a3-2067-421e-8be9-7d916090e9ab
+        - name: contact_doc
+          in: query
+          description: Documento do contato
+          schema:
+            type: string
+          example: "contact_doc"
+        - name: contact_email
+          in: query
+          description: Email do contato
+          schema:
+            type: string
+          example: "user@example.com"
+        - name: contact_name
+          in: query
+          description: Nome do contato
+          schema:
+            type: string
+          example: "contact_name"
+        - $ref: "#/components/parameters/Cursor"
+        - name: last_status_at_ini
+          in: query
+          description: Data de status inicial
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: last_status_at_end
+          in: query
+          description: Data de status final
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: next_cycle_at_ini
+          in: query
+          description: Data próximo ciclo inicial
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: next_cycle_at_end
+          in: query
+          description: Data próximo ciclo final
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: product_id
+          in: query
+          description: Id do produto
+          schema:
+            type: string
+          example: d31f5df5-62ab-45be-b03f-62b03db98c64
+        - name: started_at_ini
+          in: query
+          example: YYYY-MM-DD
+          schema:
+            type: string
+          description: Data de início inicial
+        - name: started_at_end
+          in: query
+          example: YYYY-MM-DD
+          schema:
+            type: string
+          description: Data de início final
+        - name: subscription_code
+          in: query
+          description: Código da assinatura
+          schema:
+            type: string
+          example: "subscription_code"
+        - name: subscription_status
+          in: query
+          style: form
+          explode: true
+          description: <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-status-assinaturas">Lista de status de assinatura</a>
+          schema:
+            type: array
+            items:
+              type: string
+          example: ["active", "canceled"]
+        - name: trial_finished_at_ini
+          in: query
+          description: Data de fim trial inicial
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: trial_finished_at_end
+          in: query
+          description: Data de fim trial final
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: trial_started_at_ini
+          in: query
+          description: Data de início trial inicial
+          schema:
+            type: string
+          example: YYYY-MM-DD
+        - name: trial_started_at_end
+          in: query
+          description: Data de início trial final
+          schema:
+            type: string
+          example: YYYY-MM-DD
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionList"
+  /{id}:
+    get:
+      summary: Consultar
+      description: Pode ser usado o id interno do guru (uuid) ou o subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionFull"
+  /{id}/activities:
+    get:
+      summary: Atividades
+      description: Consulta as atividades de uma transação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+        - $ref: "#/components/parameters/Cursor"
+        - name: created_at_ini
+          in: query
+          description: "Data inicial do período (formato YYYY-MM-DD). Obrigatória quando `created_at_end` é informada e deve ser menor ou igual a ela. O período máximo entre as datas é de 365 dias. Se nenhuma data for informada, retorna os últimos 6 meses."
+          example: "2024-01-01"
+          schema:
+            type: string
+            format: date
+        - name: created_at_end
+          in: query
+          description: "Data final do período (formato YYYY-MM-DD). Obrigatória quando `created_at_ini` é informada e deve ser maior ou igual a ela. O período máximo entre as datas é de 365 dias."
+          example: "2024-06-30"
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityList"
+  /{id}/cancel:
+    post:
+      summary: Cancelar
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cancel_at_cycle_end:
+                  type: boolean
+                  example: true
+                comment:
+                  type: string
+                  example: "comment"
+              required:
+                - cancel_at_cycle_end
+                - comment
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  type:
+                    type: string
+                    example: subscription_send_to_be_cancelled
+                    enum:
+                      - subscription_send_to_be_cancelled
+                      - subscription_marked_to_be_cancelled
+                      - subscription_canceled
+        "403":
+          description: "Assinatura não pode ser cancelada"
+  /{id}/cancel-at-cycle-end:
+    delete:
+      summary: Reverter Cancelamento ao Final do Ciclo
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o subscription_code na url.
+
+
+        Validações:
+
+
+        - deve estar ativa
+
+
+        - deve rodar no motor do guru
+
+
+        - não pode estar em processo de cobrança
+
+
+        - deve estar marcada para cancelar ao final do ciclo
+
+
+        - data do próximo ciclo deve ser maior que a data atual mais 5 dias
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: string
+  /{id}/coupons:
+    post:
+      summary: Adicionar cupom à assinatura
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                coupon_code:
+                  type: string
+                  example: "coupon_code"
+              required:
+                - coupon_code
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  coupon_code:
+                    type: string
+                    example: "coupon_code"
+                  incidence_field:
+                    type: string
+                    example: total
+                    enum:
+                      - products
+                      - shipping
+                      - total
+                  incidence_type:
+                    type: string
+                    example: percent
+                    enum:
+                      - value
+                      - percent
+                  incidence_value:
+                    type: number
+                    example: 15.6
+                  maximum_subscription_cycles:
+                    type: number
+                    example: 5
+                  status:
+                    type: string
+                    example: success
+                    enum:
+                      - success
+        "403":
+          description: "Não é possível adicionar cupom a esta assinatura."
+    delete:
+      summary: Remover cupom da assinatura
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                coupon_code:
+                  type: string
+                  example: "coupon_code"
+              required:
+                - coupon_code
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                    enum:
+                      - success
+        "400":
+          description: "Não é possível remover cupom desta assinatura."
+  /{id}/current-offer:
+    put:
+      summary: Alterar Oferta Atual e de Renovação
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o subscription_code na
+        url.
+
+
+        Validações:
+
+
+        - deve estar ativa
+
+
+        - deve rodar no motor do guru
+
+
+        - não pode estar em processo de cobrança
+
+
+        - não pode estar marcada para cancelar ao final do ciclo
+
+
+        - nova oferta deve ser diferente da oferta atual
+
+
+        - oferta atual deve ser igual à oferta de renovação
+
+
+        - nova oferta deve ser do motor do guru
+
+
+        - nova oferta deve pertencer a um produto do tipo assinatura
+
+
+        - marketplace da nova oferta deve ser igual ao marketplace da oferta
+        atual
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force_next_offer:
+                  type: number
+                  description: Força alteração da oferta de renovação (0 ou 1)
+                  enum: [0, 1]
+                  example: 1
+                new_offer_id:
+                  type: string
+                  description: ID da oferta (uuid)
+                  example: 9333ee25-42ad-4446-b0d5-8eccb7a6329e
+              required:
+                - force_next_offer
+                - new_offer_id
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+  /{id}/cycle-end-date:
+    put:
+      summary: Alterar Data de Final do Ciclo
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o subscription_code na
+        url.
+
+
+        Validações:
+
+
+        - deve estar ativa
+
+
+        - deve rodar no motor do guru
+
+
+        - não pode estar em processo de cobrança
+
+
+        - não pode estar marcada para cancelar ao final do ciclo
+
+
+        - nova data deve ser maior que a data atual mais 5 dias
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                new_end_date:
+                  type: string
+                  description: Nova Data (YYYY-MM-DD)
+                  example: "2024-01-31"
+              required:
+                - new_end_date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+  /{id}/invoices:
+    get:
+      summary: Listar Faturas
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvoiceList"
+  /{id}/invoices/{invoice_code}:
+    get:
+      summary: Consultar Fatura
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+        - name: invoice_code
+          in: path
+          required: true
+          schema:
+            type: string
+          example: invoice_code
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+  /{id}/invoices/{invoice_code}/transactions:
+    get:
+      summary: Listar Transações da Fatura
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+        - $ref: "#/components/parameters/Cursor"
+        - name: invoice_code
+          in: path
+          required: true
+          schema:
+            type: string
+          example: invoice_code
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+  /{id}/next-offer:
+    put:
+      summary: Alterar Oferta de Renovação
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o subscription_code na
+        url.
+
+
+        Validações:
+
+
+        - deve estar ativa
+
+
+        - deve rodar no motor do guru
+
+
+        - não pode estar em processo de cobrança
+
+
+        - não pode estar marcada para cancelar ao final do ciclo
+
+
+        - nova oferta de renovação deve ser diferente da oferta de renovação
+        atual
+
+
+        - nova oferta de renovação deve ser do motor do guru
+
+
+        - nova oferta de renovação deve pertencer a um produto do tipo
+        assinatura
+
+
+        - marketplace da nova oferta de renovação deve ser igual ao marketplace
+        da oferta de renovação atual
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                new_offer_id:
+                  type: string
+                  description: ID da oferta (uuid)
+                  example: "9333ee25-42ad-4446-b0d5-8eccb7a6329e"
+              required:
+                - new_offer_id
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                    enum: ["success"]
+  /{id}/payment-types:
+    get:
+      summary: Listar Formas de Pagamento
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example:
+                  - credit_card
+                  - billet
+                  - pix
+    put:
+      summary: Alterar Forma de Pagamento
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o subscription_code na url.
+
+
+        **Formas de enviar dados do cartão (mutuamente exclusivas):**
+
+
+        1. **Via token** (`card_token`) — recomendado para integrações via browser.
+        Gere o token com o script `card-token.js` e envie apenas o `card_token`. 
+        Não é necessário PCI comprovado.
+
+        2. **Via campos brutos** (`card_number`, `card_cvv`, etc.) — somente clientes
+        com PCI comprovado podem utilizar esta forma.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment_type:
+                  type: string
+                  description: Chave Forma de Pagamento
+                comment:
+                  type: string
+                  description: Comentário (máx 255)
+                card_token:
+                  type: string
+                  description: >-
+                    Token de cartão gerado via POST /api/v2/checkout/card-token.
+                    Quando informado, os campos de cartão bruto (card_number, card_cvv, etc.)
+                    são ignorados e a validação PCI é dispensada.
+                  example: "eyJpdiI6Ii4uLiIsInZhbHVlIjoiLi4uIn0="
+                card_number:
+                  type: string
+                  description: Número do Cartão de Crédito (requer PCI comprovado)
+                card_holder_name:
+                  type: string
+                  description: Portador do Cartão de Crédito
+                card_expiration_month:
+                  type: string
+                  description: Mês de Vencimento do Cartão de Crédito
+                card_expiration_year:
+                  type: string
+                  description: Ano de Vencimento do Cartão de Crédito
+                card_brand:
+                  type: string
+                  description: Bandeira do Cartão de Crédito
+                card_cvv:
+                  type: string
+                  description: Código de Verificação do Cartão de Crédito (requer PCI comprovado)
+                installment:
+                  type: string
+                  description: Quantidade de Parcelas
+              required:
+                - payment_type
+                - comment
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+  /{id}/increment-discount:
+    put:
+      summary: Alterar o incremento / desconto da assinatura
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+
+        Validações:
+
+        - deve estar ativa  
+
+        - deve rodar no motor do guru  
+
+        - não pode estar em processo de cobrança  
+
+        - não deve estar marcada para cancelar ao final do ciclo
+
+        - os parametros 'cycle' e 'value' (do incremento ou desconto) devem ser definidos em conjunto
+
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncrementDiscount"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncrementDiscount"
+        "422":
+          description: "Não é possível alterar o incremento / desconto desta assinatura."
+    delete:
+      summary: Remover alteração de incremento / desconto da assinatura
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+
+        Validações:
+
+        - deve estar ativa  
+
+        - deve rodar no motor do guru  
+
+        - não pode estar em processo de cobrança  
+
+        - não deve estar marcada para cancelar ao final do ciclo
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      responses:
+        "204":
+          description: No content
+        "422":
+          description: "Não é possível remover o incremento / desconto desta assinatura."
+  /{id}/installment:
+    put:
+      summary: Alterar Parcelamento da Assinatura
+      description:
+        Pode ser usado o id interno do guru (uuid) ou o subscription_code na
+        url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                installment:
+                  type: integer
+                  description: Quantidade de Parcelas
+                  example: 1
+              required:
+                - installment
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+
+  /{id}/plans:
+    put:
+      summary: Executar Downgrade / Upgrade
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offer_id:
+                  type: string
+                  description: Id da oferta (uuid)
+                  example: 9333ee25-42ad-4446-b0d5-8eccb7a6329e
+              required:
+                - offer_id
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: approved
+                    enum:
+                      - analysis
+                      - approved
+                      - billet_printed
+                      - canceled
+                      - scheduled
+                      - waiting_payment
+  /{id}/plans/available:
+    get:
+      summary: Listar Opções para Downgrade e Upgrade
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upgrade:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        charge_every_days:
+                          type: number
+                          example: 90
+                        currency:
+                          type: string
+                          example: BRL
+                        id:
+                          type: string
+                          example: 943b6917-2184-4ba7-87f0-088069ca8a6d
+                        image:
+                          type: string
+                          example: ""
+                        installments:
+                          type: object
+                          properties:
+                            interest_rate:
+                              type: number
+                              example: 1
+                            max_with_interest:
+                              type: number
+                              example: 3
+                            max_without_interest:
+                              type: number
+                              example: 1
+                        interval:
+                          type: string
+                          example: 3
+                        interval_type:
+                          type: string
+                          example: month
+                        name:
+                          type: string
+                          example: Teste Upgrade
+                        payment_methods:
+                          type: array
+                          items:
+                            type: string
+                          example:
+                            - credit_card
+                            - billet
+                            - pix
+                            - nupay
+                        product:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 9385fba4-54eb-43ee-9a50-609495f3dc49
+                            group:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: ""
+                                name:
+                                  type: string
+                                  example: ""
+                            marketplace_id:
+                              type: string
+                              example: "1622036593"
+                            marketplace_name:
+                              type: string
+                              example: "marketplace_name"
+                            name:
+                              type: string
+                              example: AA Teste Assinatura
+                        value:
+                          type: number
+                          example: 1000
+                  downgrade:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        charge_every_days:
+                          type: number
+                          example: 30
+                        currency:
+                          type: string
+                          example: BRL
+                        id:
+                          type: string
+                          example: 932fe44e-02ed-4112-867e-acc13ff579f4
+                        image:
+                          type: string
+                          example: https://storage.googleapis.com/disk.dev.clkdmg.site/clients/8abafeec-839f-4975-bf28-994a41aa5b86/images/products/95f18406-41bf-48f0-8231-a1117bd380cc.png
+                        installments:
+                          type: object
+                          properties:
+                            interest_rate:
+                              type: number
+                              example: 0
+                            max_with_interest:
+                              type: number
+                              example: 1
+                            max_without_interest:
+                              type: number
+                              example: 1
+                        interval:
+                          type: string
+                          example: "30"
+                        interval_type:
+                          type: string
+                          example: day
+                        name:
+                          type: string
+                          example: Oferta - Cobrança Mensal (s/ trial)
+                        payment_methods:
+                          type: array
+                          items:
+                            type: string
+                          example:
+                            - credit_card
+                            - billet
+                            - pix
+                        product:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              example: 8c5d3417-ff7d-4625-97b1-8277256c25c1
+                            group:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: 97d1ec38-269b-41cc-97f5-7ba094ed2463
+                                name:
+                                  type: string
+                                  example: grupo 1
+                            marketplace_id:
+                              type: string
+                              example: "32484"
+                            marketplace_name:
+                              type: string
+                              example: marketplace_name
+                            name:
+                              type: string
+                              example: (Nome do Plano p/ Assinatura)
+                        value:
+                          type: number
+                          example: 111.11
+  /{id}/plans/simulate:
+    post:
+      summary: Simular Downgrade / Upgrade
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offer_id:
+                  type: string
+                  example: 9333ee25-42ad-4446-b0d5-8eccb7a6329e
+              required:
+                - offer_id
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  balance:
+                    type: number
+                    example: 100
+                  charge_date:
+                    type: string
+                    example: YYYY-MM-DD
+                  charge_every_days:
+                    type: number
+                    example: 30
+                  credit:
+                    type: number
+                    example: 100
+                  currency:
+                    type: string
+                    example: BRL
+                  days_until_complete_cycle:
+                    type: number
+                    example: 20
+                  debit:
+                    type: number
+                    example: 100
+                  id:
+                    type: string
+                    example: 9333ee25-42ad-4446-b0d5-8eccb7a6329e
+                  interval:
+                    type: number
+                    example: 1
+                  interval_type:
+                    type: string
+                    example: month
+                  installments:
+                    type: number
+                    example: 0
+                  name:
+                    type: string
+                    example: "Name"
+  /{id}/transactions:
+    get:
+      summary: Listar Transações
+      description: Pode ser usado o id interno do guru (uuid) ou o
+        subscription_code na url.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+  /{id}/trial-end-date:
+    put:
+      summary: Alterar Data de Final do Trial
+      description: >-
+        Pode ser usado o id interno do guru (uuid) ou o subscription_code na
+        url.
+
+
+        Validações:
+
+
+        - deve estar em trial
+
+
+        - deve rodar no motor do guru
+
+
+        - nova data deve ser maior que a data atual
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/SubscriptionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  properties:
+                    new_end_date:
+                      type: string
+                      description: Nova Data (YYYY-MM-DD)
+                      example: "2024-03-31"
+                      required:
+                      - new_end_date
+                      not:
+                        required:
+                          - finish_trial_period_now
+
+                    finish_trial_period_now:
+                      type: boolean
+                      description: Terminar periodo trial imediatamente
+                      required:
+                        - finish_trial_period_now
+                      not:
+                        required:
+                          - new_end_date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    SubscriptionId:
+      name: id
+      in: path
+      description: ID da assinatura
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJzdWJzY3JpcHRpb25zLmxhc3Rfc3RhdHVzX2F0IjoiMjAyMy0xMi0xNCAwOTozNzowMCIsInN1YnNjcmlwdGlvbnMuaWQiOiI5YWQ4YzEwNi0zNGMwLTQwZDAtYWU5YS04ZTAxNzFjNmMxMjIiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+  schemas:
+    Subscription:
+      type: object
+      properties:
+        cancel_at_cycle_end:
+          type: boolean
+        cancelled_at:
+          nullable: true
+        charged_every_days:
+          type: number
+        charged_times:
+          type: number
+        current_invoice:
+          type: object
+          properties:
+            charge_at:
+              type: string
+            code:
+              type: string
+            created_at:
+              type: number
+            cycle:
+              type: number
+            discount_value:
+              type: number
+            id:
+              type: string
+            increment_value:
+              type: number
+            payment_url:
+              type: string
+            period_end:
+              type: string
+            period_start:
+              type: string
+            status:
+              type: string
+            subscription_id:
+              type: string
+            tax_value:
+              type: number
+            type:
+              type: string
+            value:
+              type: number
+            updated_at:
+              type: number
+        contact:
+          type: object
+          properties:
+            doc:
+              type: string
+            email:
+              type: string
+            id:
+              type: string
+            name:
+              type: string
+            phone_local_code:
+              type: string
+            phone_number:
+              type: string
+        contracts:
+          nullable: true
+        created_at:
+          type: number
+        id:
+          type: string
+        is_cycling:
+          type: boolean
+        last_status:
+          type: string
+        last_status_at:
+          type: number
+        next_cycle_at:
+          type: string
+        own_engine:
+          type: boolean
+        payment_method:
+          type: string
+        product:
+          type: object
+          properties:
+            group:
+              type: object
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+            id:
+              type: string
+            marketplace_id:
+              type: string
+            marketplace_name:
+              type: string
+            name:
+              type: string
+        started_at:
+          type: number
+        subscription_code:
+          type: string
+        subscriber:
+          type: object
+          properties:
+            doc:
+              type: string
+            email:
+              type: string
+            id:
+              type: string
+            name:
+              type: string
+            phone_local_code:
+              type: string
+            phone_number:
+              type: string
+        trial_finished_at:
+          nullable: true
+        trial_started_at:
+          nullable: true
+        updated_at:
+          type: number
+      example:
+        cancel_at_cycle_end: false
+        cancelled_at: null
+        charged_every_days: 360
+        charged_times: 1
+        contact:
+          doc: "012345678901"
+          email: dev1@digitalmanager.guru
+          id: 9333ee25-42ad-4446-b0d5-8eccb7a6329e
+          name: Nome Do Contato
+          phone_local_code: "55"
+          phone_number: "21983491234"
+        contracts: null
+        created_at: 1618512480
+        id: 9333ee25-415e-42fd-aef8-db85184a62fe
+        is_cycling: false
+        last_status: active
+        last_status_at: 1614042397
+        next_cycle_at: "2022-02-21"
+        own_engine: false
+        payment_method: credit_card
+        product:
+          group:
+            id: "a038a2c8-ef55-415e-b45d-3a5a3d6a74e6"
+            name: "grupo 1"
+          id: 9333d6a8-344a-4765-9397-c3f860289709
+          marketplace_id: "1614042397"
+          marketplace_name: mundipagg
+          name: Produto de Testes
+        started_at: 1613952000
+        subscription_code: sub_RGpKLw1c2fj6ljo5
+        trial_finished_at: null
+        trial_started_at: null
+        updated_at: 1618514504
+    SubscriptionList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subscription"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJzdWJzY3JpcHRpb25zLmxhc3Rfc3RhdHVzX2F0IjoiMjAyMy0xMi0xNCAwOTozNzowMCIsInN1YnNjcmlwdGlvbnMuaWQiOiI5YWQ4YzEwNi0zNGMwLTQwZDAtYWU5YS04ZTAxNzFjNmMxMjIiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    SubscriptionFull:
+      type: object
+      properties:
+        affiliations:
+          type: array
+          items:
+            type: object
+            properties:
+              affiliation_comission_type:
+                type: string
+                example: "percentage"
+              affiliation_comission_value:
+                type: number
+                example: 20
+              affiliation_id:
+                type: string
+                example: "9333d6a8-344a-4765-9397-c3f860289709"
+              affiliation_marketplace_id:
+                type: string
+                example: "affiliation_marketplace_id"
+              affiliation_name:
+                type: string
+                example: "Affiliation Name"
+              affiliation_type:
+                type: string
+                example: "all"
+              contact_email:
+                type: string
+                example: "user@example.com"
+              contact_id:
+                type: string
+                example: "9333d6a8-344a-4765-9397-c3f860289709"
+        cancel_at_cycle_end:
+          type: number
+          example: 0
+        cancel_reason:
+          type: string
+          example: ""
+        cancelled_at:
+          type: string
+          nullable: true
+          example: null
+        cancelled_by:
+          type: object
+          properties:
+            name:
+              type: string
+              example: ""
+            email:
+              type: string
+              example: ""
+            date:
+              type: string
+              example: ""
+        charged_every_days:
+          type: number
+          example: 30
+        charged_times:
+          type: number
+          example: 1
+        contact:
+          type: object
+          properties:
+            address:
+              type: string
+              example: "Endereço"
+            address_city:
+              type: string
+              example: "Cidade"
+            address_comp:
+              type: string
+              example: ""
+            address_country:
+              type: string
+              example: "BR"
+            address_district:
+              type: string
+              example: "Bairro"
+            address_number:
+              type: string
+              example: "Número"
+            address_state:
+              type: string
+              example: "XX"
+            address_zip_code:
+              type: string
+              example: "21073990"
+            doc:
+              type: string
+              example: "81419192531"
+            email:
+              type: string
+              example: email@gmail.com
+            id:
+              type: string
+              example: "8fb01ec4-99fd-419d-ba2f-09b1447408ed"
+            name:
+              type: string
+              example: "Dev Guru"
+            phone_local_code:
+              type: string
+              example: "55"
+            phone_number:
+              type: string
+              example: "11999999999"
+        contracts:
+          type: array
+          items:
+            type: object
+          example: null
+        coupon:
+          type: object
+          properties:
+            status:
+              type: string
+              example: success
+              enum:
+                - success
+            coupon_code:
+              type: string
+              example: coupon_code
+            final_value:
+              type: number
+              example: 7.8
+            last_sent_at:
+              type: number
+              example: 1712912938
+            incidence_type:
+              type: string
+              example: percent
+              enum:
+                - value
+                - percent
+            incidence_field:
+              type: string
+              example: total
+              enum:
+                - products
+                - shipping
+                - total
+            incidence_value:
+              type: number
+              example: 15.6
+            maximum_subscription_cycles:
+              type: number
+              example: 5
+            id:
+              type: string
+              example: 9bc9b809-8728-475b-b9a0-8a88d8b96e4
+            first_cycle_number_applied:
+              type: number
+              example: 1
+        created_at:
+          type: number
+          example: 1660737092
+        cycle_end_date:
+          type: string
+          example: "2022-09-16"
+        cycle_start_date:
+          type: string
+          example: "2022-08-17"
+        id:
+          type: string
+          example: 970b0c72-7195-4cce-9f4c-f599db541f8e
+        increment_discount:
+          $ref: "#/components/schemas/IncrementDiscount"
+        is_cancelable:
+          type: number
+          example: 1
+        is_cycling:
+          type: number
+          example: 1
+        last_netvalue:
+          type: number
+          example: 247
+        last_status:
+          type: string
+          example: active
+        last_status_at:
+          type: number
+          example: 1660737092
+        last_value:
+          type: number
+          example: 247
+        next_cycle_at:
+          type: string
+          example: "2022-09-17"
+        next_cycle_installments:
+          type: number
+          example: 1
+        next_cycle_value:
+          type: number
+          example: 247
+        next_product:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 8c5362df-bebc-4673-8d99-f70fc35f85e8
+            marketplace_id:
+              type: string
+              example: "98882"
+            marketplace_name:
+              type: string
+              example: marketplace_name
+            name:
+              type: string
+              example: Teste Assinatura
+            offer:
+              type: object
+              properties:
+                cash_discount:
+                  type: number
+                  example: 0
+                id:
+                  type: string
+                  example: 94599345-0684-457b-a83c-89afee091f17
+                name:
+                  type: string
+                  example: Teste Nova Assinatura
+                plan:
+                  type: object
+                  properties:
+                    cycles:
+                      type: number
+                      example: 0
+                    discount:
+                      type: object
+                      properties:
+                        cycles:
+                          type: number
+                          example: 0
+                        value:
+                          type: number
+                          example: 0
+                    increment:
+                      type: object
+                      properties:
+                        cycles:
+                          type: number
+                          example: 1
+                        value:
+                          type: number
+                          example: 150
+                    interval:
+                      type: number
+                      example: 1
+                    interval_type:
+                      type: string
+                      example: month
+                    provider:
+                      type: string
+                      example: guru
+                    split_cycles:
+                      type: number
+                      example: 0
+                    trial_days:
+                      type: number
+                      example: 0
+                units_per_sale:
+                  type: number
+                  example: 1
+                value:
+                  type: number
+                  example: 100
+        own_engine:
+          type: number
+          example: 1
+        payment_method:
+          type: string
+          example: credit_card
+        product:
+          type: object
+          properties:
+            group:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: "a038a2c8-ef55-415e-b45d-3a5a3d6a74e6"
+                name:
+                  type: string
+                  example: "grupo 1"
+            id:
+              type: string
+              example: 8c5362df-bebc-4673-8d99-f70fc35f85e8
+            marketplace_id:
+              type: string
+              example: "marketplace_id"
+            marketplace_name:
+              type: string
+              example: "marketplace_name"
+            name:
+              type: string
+              example: Teste Assinatura
+            offer:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: 94599345-0684-457b-a83c-89afee091f17
+                name:
+                  type: string
+                  example: Teste Nova Assinatura
+                plan:
+                  type: object
+                  properties:
+                    cycles:
+                      type: number
+                      example: 0
+                    discount:
+                      type: object
+                      properties:
+                        cycles:
+                          type: number
+                          example: 0
+                        value:
+                          type: number
+                          example: 0
+                    increment:
+                      type: object
+                      properties:
+                        cycles:
+                          type: number
+                          example: 1
+                        value:
+                          type: number
+                          example: 150
+                    interval:
+                      type: number
+                      example: 1
+                    interval_type:
+                      type: string
+                      example: month
+                    provider:
+                      type: string
+                      example: guru
+                    split_cycles:
+                      type: number
+                      example: 0
+                    trial_days:
+                      type: number
+                      example: 0
+        product_id:
+          type: string
+          example: 94599345-0684-457b-a83c-89afee091f17
+        provider:
+          type: string
+          example: guru
+        started_at:
+          type: number
+          example: 1660737092
+        subscription_code:
+          type: string
+          example: sub_YQvGxjbwbKSOTca4
+        subscription_name:
+          type: string
+          example: Teste Assinatura
+        trial_days:
+          type: number
+          example: 0
+        total_cycles:
+          type: number
+          example: 10
+        trial_finished_at:
+          type: number
+          example: null
+        trial_started_at:
+          type: number
+          example: null
+        updated_at:
+          type: number
+          example: 1666287705
+    Invoice:
+      type: object
+      properties:
+        charge_at:
+          type: string
+          example: "2021-09-30"
+        code:
+          type: string
+          example: in_kURUeHNJ3Lr8XPvI5
+        created_at:
+          type: number
+          example: 1632756525
+        cycle:
+          type: number
+          example: 1
+        days_until_payment:
+          type: number
+          example: 1
+        discount_value:
+          type: number
+          example: 0
+        id:
+          type: string
+          example: 947f9345-fed4-49ee-8382-a98900715324
+        increment_value:
+          type: number
+          example: 150
+        paid_at:
+          type: string
+          example: "2021-09-30"
+        payment_attempts:
+          type: number
+          example: 1
+        payment_url:
+          type: string
+          example: https://clkdmg.site/pay/947f9345-fed4-49ee-8382-a98900715324/invoice
+        period_end:
+          type: string
+          example: "2021-10-27"
+        period_start:
+          type: string
+          example: "2021-09-27"
+        status:
+          type: string
+          example: waiting_payment
+        subscription_id:
+          type: string
+          example: 947f9345-fad3-44f7-ab40-13b332c66cb2
+        tax_value:
+          type: number
+          example: 0
+        transaction_was_reissued:
+          type: integer
+          example: 1
+        type:
+          type: string
+          example: cycle
+        value:
+          type: number
+          example: 247
+        updated_at:
+          type: number
+          example: 1691929818
+    InvoiceList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Invoice"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJpZCI6IjkzN2Y5ODAyLTU0ZDAtNDg1Zi1hNTE1LThlNDdiYTAxMzc3NSIsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    Transaction:
+      type: object
+      properties:
+        affiliations:
+          type: array
+          items:
+            type: object
+            properties:
+              affiliates_group_name:
+                type: string
+                example: "affiliates_group_name"
+              contact_email:
+                type: string
+                example: user@example.com
+              currency:
+                type: string
+                example: BRL
+              fee:
+                type: number
+              id:
+                type: string
+                example: 8dfc3c49-271c-4f36-9cf3-c917bc5deb41
+              marketplace_id:
+                type: string
+                example: marketplace_id
+              name:
+                type: string
+                example: Affiliate Name
+              net_value:
+                type: number
+                example: 75
+              value:
+                type: number
+                example: 75
+        contact:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 8dfc3c49-271c-4f36-9cf3-c917bc5deb41
+            name:
+              type: string
+              example: Contact Name
+            company_name:
+              type: string
+              example: Company Name
+            email:
+              type: string
+              example: user@example.com
+            doc:
+              type: string
+              example: "012345678901"
+            phone_number:
+              type: string
+              example: "21983491234"
+            phone_local_code:
+              type: string
+              example: "55"
+            address:
+              type: string
+              example: Rua Evangelina
+            address_number:
+              type: string
+              example: "45"
+            address_comp:
+              type: string
+              example: Casa
+            address_district:
+              type: string
+              example: Olaria
+            address_city:
+              type: string
+              example: Rio de Janeiro
+            address_state:
+              type: string
+              example: RJ
+            address_state_full_name:
+              type: string
+              example: Rio de Janeiro
+            address_country:
+              type: string
+              example: BR
+            address_zip_code:
+              type: string
+              example: "21073250"
+            lead:
+              type: array
+              items:
+                type: object
+                properties:
+                  first_tracking:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      publisher:
+                        type: string
+                      tracked_at:
+                        type: string
+                      type:
+                        type: string
+                  last_tracking:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      publisher:
+                        type: string
+                      tracked_at:
+                        type: string
+                      type:
+                        type: string
+        contracts:
+          type: object
+        dates:
+          type: object
+          properties:
+            canceled_at:
+              type: number
+              nullable: true
+            confirmed_at:
+              type: number
+              example: 1618512480
+            created_at:
+              type: number
+              example: 1618512480
+            expires_at:
+              type: number
+              nullable: true
+            ordered_at:
+              type: number
+              example: 1618512480
+            unavailable_until:
+              type: number
+              example: 1621104480
+            updated_at:
+              type: number
+              example: 1618514504
+            warranty_until:
+              type: number
+              example: 1621104480
+        ecommerces:
+          type: object
+        extras:
+          type: object
+          properties:
+            accepted_terms_url:
+              type: number
+              enum:
+                - 0
+                - 1
+            accepted_privacy_policy_url:
+              type: number
+              enum:
+                - 0
+                - 1
+        has_order_bump:
+          type: number
+          example: 0
+        id:
+          type: string
+          example: 9333ee25-64b5-4bd4-a0fd-4f35f95eb7cf
+        infrastructure:
+          type: object
+          properties:
+            ip:
+              type: string
+            city:
+              type: string
+            host:
+              type: string
+            region:
+              type: string
+            country:
+              type: string
+            user_agent:
+              type: string
+            city_lat_long:
+              type: string
+        invoice:
+          type: object
+          properties:
+            charge_at:
+              type: string
+            created_at:
+              type: string
+            cycle:
+              type: integer
+            discount_value:
+              type: number
+            id:
+              type: string
+            increment_value:
+              type: number
+            period_end:
+              type: string
+            period_start:
+              type: string
+            status:
+              type: string
+            tax_value:
+              type: string
+            tries:
+              type: string
+            try:
+              type: string
+            type:
+              type: string
+            value:
+              type: number
+        is_order_bump:
+          type: number
+          example: 0
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        last_transaction:
+          type: object
+          properties:
+            id:
+              type: string
+            url:
+              type: string
+        payment:
+          type: object
+          properties:
+            affiliate_value:
+              type: number
+              example: 0
+            acquirer:
+              type: object
+              properties:
+                code:
+                  type: string
+                  example: ""
+                message:
+                  type: string
+                  example: ""
+                name:
+                  type: string
+                  example: ""
+                tid:
+                  type: string
+                  example: ""
+            can_try_again:
+              type: number
+              example: 1
+            coupon:
+              nullable: true
+            currency:
+              type: string
+              example: BRL
+            discount_value:
+              type: number
+              example: 0
+            gross:
+              type: number
+              example: 358.8
+            installments:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 71.76
+                qty:
+                  type: number
+                  example: 5
+                interest:
+                  type: number
+                  example: 0
+            marketplace_id:
+              type: string
+              example: ch_8BV4k2xHNmCVkmdf
+            marketplace_name:
+              type: string
+              example: mundipagg
+            marketplace_value:
+              type: number
+              example: 0
+            method:
+              type: string
+              example: credit_card
+            net:
+              type: number
+              example: 358.8
+            processing_times:
+              type: object
+              properties:
+                started_at:
+                  type: string
+                  example: ""
+                finished_at:
+                  type: string
+                  example: ""
+                delay_in_seconds:
+                  type: string
+                  example: ""
+            refund_reason:
+              type: string
+              example: ""
+            refuse_reason:
+              type: string
+              example: Stone|Aprovado
+            tax:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 0
+                rate:
+                  type: number
+                  example: 0
+            total:
+              type: number
+              example: 358.8
+            credit_card:
+              type: object
+              properties:
+                brand:
+                  type: string
+                  example: mastercard
+                expiration_month:
+                  type: string
+                  example: ""
+                expiration_year:
+                  type: string
+                  example: ""
+                first_digits:
+                  type: string
+                  example: "552236"
+                id:
+                  type: string
+                  example: card_LqYA750xUdc1no6R
+                last_digits:
+                  type: string
+                  example: "4284"
+        product:
+          $ref: "#/components/schemas/Product"
+        shipment:
+          type: object
+          properties:
+            carrier:
+              type: string
+              example: ""
+            service:
+              type: string
+              example: ""
+            tracking:
+              type: string
+              example: ""
+            value:
+              type: number
+              example: 0
+            status:
+              type: string
+              example: ""
+            delivery_time:
+              type: string
+              example: ""
+        shipping:
+          type: object
+          properties:
+            name:
+              type: string
+              example: Standard
+            value:
+              type: number
+              example: 0
+        status:
+          type: string
+          example: approved
+        subscription:
+          type: object
+          properties:
+            can_cancel:
+              type: number
+              example: 1
+            canceled_at:
+              nullable: true
+            charged_every_days:
+              type: number
+              example: 360
+            charged_times:
+              type: number
+              example: 1
+            id:
+              type: string
+              example: sub_RGpKLw1c2fj6ljo5
+            internal_id:
+              type: string
+              example: 9333ee25-415e-42fd-aef8-db85184a62fe
+            last_status:
+              type: string
+              example: active
+            last_status_at:
+              type: number
+              example: 1614042397
+            name:
+              type: string
+              example: Produto de Teste
+            started_at:
+              type: number
+              example: 1613952000
+            subscription_code:
+              type: string
+              example: sub_RGpKLw1c2fj6ljo5
+            trial_days:
+              type: number
+              example: 0
+            trial_finished_at:
+              nullable: true
+            trial_started_at:
+              nullable: true
+        trackings:
+          type: object
+          properties:
+            source:
+              nullable: true
+            checkout_source:
+              nullable: true
+            utm_source:
+              nullable: true
+            utm_campaign:
+              nullable: true
+            utm_medium:
+              nullable: true
+            utm_content:
+              nullable: true
+            utm_term:
+              nullable: true
+            pptc:
+              type: array
+              items:
+                type: object
+                properties:
+                  tracking_id:
+                    type: string
+                  tracking_name:
+                    type: string
+                  tracking_type:
+                    type: string
+                  tracking_publisher:
+                    type: string
+                  user_name:
+                    type: string
+                  checkout_id:
+                    type: string
+                  checkout_name:
+                    type: string
+                  utm_campaign:
+                    type: string
+                  utm_medium:
+                    type: string
+                  utm_term:
+                    type: string
+                  utm_content:
+                    type: string
+        type:
+          type: string
+          example: producer
+    TransactionList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJvcmRlcmVkX2F0IjoiMjAyMS0wNS0yNCAwNzozMDowMyIsImlkIjoiOTM3Zjk4MDAtMmFlMy00YTE5LWFkNmUtNDQ1NDk2NjFkYjEwIiwiX3BvaW50c1RvTmV4dEl0ZW1zIjp0cnVlfQ
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    Activity:
+      type: object
+      properties:
+        activity_id:
+          type: string
+          example: 9b67cdf6-9582-4aa6-a757-aefd0f9d7429,
+        queued_at:
+          type: number
+          example: 1709634897,
+        started_at:
+          type: number
+          example: 1709634897,
+        finished_at:
+          type: number
+          example: 1709634897,
+        data:
+          type: string
+        subscription_id:
+          type: string
+          example: 9b495283-ebb6-4014-8b7b-dadd91f6471d,
+        type:
+          type: string
+          example: subscription_upgraded
+        created_at:
+          type: number
+          example: 1709634897
+    ActivityList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+        next_cursor:
+          type: string
+          example: eyJjcmVhdGVkX2F0IjoxNjY3NDY3ODAzLCJfX25hbWVfXyI6IjU2YTU0MTg4LTNiMzItNDU1Zi1hZTE1LTI3MjZiOWI3NGYyNyJ9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "1614042397"
+        image_url:
+          type: string
+          example: ""
+        internal_id:
+          type: string
+          example: 9333d6a8-344a-4765-9397-c3f860289709
+        marketplace_id:
+          type: string
+          example: "1614042397"
+        marketplace_name:
+          type: string
+          example: mundipagg
+        name:
+          type: string
+          example: Produto de Teste
+        group:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "a038a2c8-ef55-415e-b45d-3a5a3d6a74e6"
+            name:
+              type: string
+              example: "grupo 1"
+        offer:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        producer:
+          type: object
+          properties:
+            marketplace_id:
+              type: string
+              example: "012345678901"
+            name:
+              type: string
+              example: Producer Name
+            contact_email:
+              type: string
+              example: user@example.com
+        qty:
+          type: number
+          example: 1
+        total_value:
+          type: number
+          example: 358.8
+        type:
+          type: string
+          example: plan
+        unit_value:
+          type: number
+          example: 358.8
+    IncrementDiscount:
+      type: object
+      properties:
+        start_cycle:
+          type: number
+          description: O primeiro ciclo em que a alteração deverá ter efeito. Deve ser maior ou igual ao número do próximo ciclo da assinatura
+          example: 5
+        increment:
+          type: object
+          properties:
+            value:
+              type: number
+              example: 27.50
+            cycles:
+              type: number
+              example: 2
+        discount:
+          type: object
+          properties:
+            value:
+              type: number
+              example: 12.50
+            cycles:
+              type: number
+              example: 0
+      required:
+        - start_cycle

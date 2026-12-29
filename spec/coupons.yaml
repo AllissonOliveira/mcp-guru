@@ -1,0 +1,559 @@
+openapi: 3.0.3
+info:
+  title: Coupons
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/coupons
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description:
+        Pode pesquisar cupons usando esta ação. Os parametros são passados na
+        url (query string). A ação retorna uma coleção paginada de cupons.
+
+
+        O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: coupon_code
+          in: query
+          schema:
+            type: string
+            example: "coupon_code"
+        - $ref: "#/components/parameters/Cursor"
+        - name: is_active
+          in: query
+          required: true
+          schema:
+            type: string
+            example: 1
+            enum: ["all", "0", "1"]
+        - name: has_transactions
+          in: query
+          required: true
+          schema:
+            type: string
+            example: 1
+            enum: ["all", "0", "1"]
+        - name: validate_by
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ["email", "document"]
+            example: "document"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponList"
+    post:
+      summary: Criar
+      description: Cria um cupom.
+
+
+        Os parâmetros `date_ini` e `date_end` devem ser passados como _unix
+        timestamps_.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponFull"
+  /{id}:
+    get:
+      summary: Consultar
+      description: Consulta um cupom a partir de seu código.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/CouponId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponFull"
+    put:
+      summary: Atualizar
+      description: Atualiza um cupom.
+
+
+        Os parâmetros `date_ini` e `date_end` devem ser passados como _unix
+        timestamps_.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/CouponId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponFull"
+    delete:
+      summary: Apagar
+      description: Apaga um cupom a partir de seu código.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/CouponId"
+      responses:
+        "204":
+          description: No Content
+  /{id}/activation:
+    patch:
+      summary: Alterar activação
+      description: Alterar estado de activação do cupom.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/CouponId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponFull"
+  /{id}/audits:
+    get:
+      summary: Obter auditoria
+      description: Obter auditoria do cupom
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/CouponId"
+        - name: offset
+          in: query
+          required: true
+          schema:
+            type: number
+            example: 51
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  properties:
+                    activity_id:
+                      type: string
+                      example: "6e46401e-abad-4c06-8657-d84d447becbf"
+                    causer:
+                      type: object
+                      properties:
+                        email:
+                          type: string
+                          example: "user@example.com"
+                        id:
+                          type: string
+                          example: "6e46401e-abad-4c06-8657-d84d447becbf"
+                        name:
+                          type: string
+                          example: "User Name"
+                    created_at:
+                      type: number
+                      example: 1700651592
+                    impersonator:
+                      type: object
+                      properties:
+                        email:
+                          type: string
+                          nullable: true
+                          example: null
+                        id:
+                          type: string
+                          nullable: true
+                          example: null
+                        name:
+                          type: string
+                          nullable: true
+                          example: null
+                    infrastructure:
+                      type: object
+                      properties:
+                        city:
+                          type: string
+                        city_lat_long:
+                          type: string
+                        country:
+                          type: string
+                        ip:
+                          type: string
+                        region:
+                          type: string
+                        user_agent:
+                          type: string
+                    type:
+                      type: string
+                      example: "coupon_update"
+  /{id}/duplicate:
+    post:
+      summary: Duplicar
+      description: Duplica cupom
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/CouponId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponFull"
+  /{id}/transactions:
+    get:
+      summary: Vendas
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/CouponId"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    CouponId:
+      name: id
+      in: path
+      description: ID do coupon
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+  schemas:
+    CouponRequest:
+      type: object
+      properties:
+        coupon_code:
+          type: string
+          example: "coupon_code"
+        date_end:
+          type: integer
+          example: 1701388740
+        date_ini:
+          type: integer
+          example: 1698796800
+        documents:
+          type: array
+          items:
+            type: string
+            minLength: 7
+            maxLength: 20
+          example: ["123456789", "987654321"]
+        emails:
+          type: array
+          items:
+            type: string
+          example: ["user1@example.com", "user2@example.com"]
+        validate_by:
+          type: string
+          enum:
+            - email
+            - document
+          example: document
+        incidence_field:
+          type: string
+          enum:
+            - products
+            - shipping
+            - total
+          example: total
+        incidence_type:
+          type: string
+          enum:
+            - value
+            - percent
+          example: "value"
+        incidence_value:
+          type: number
+          example: 10
+        is_active:
+          type: boolean
+          example: true
+        maximum_subscription_cycles:
+          type: number
+          example: 3
+        product_ids:
+          type: array
+          items:
+            type: string
+          example:
+            [
+              "9b470a8f-9b11-493b-afed-f06c4ba6907d",
+              "9b474843-5be4-41ce-ad9f-1b113f92df4c",
+            ]
+        usage_contact:
+          type: number
+          example: 0
+        usage_total:
+          type: number
+          example: 5
+      required:
+        - "coupon_code"
+        - "date_end"
+        - "date_ini"
+        - "incidence_field"
+        - "incidence_type"
+        - "incidence_value"
+        - "is_active"
+        - "usage_contact"
+        - "usage_total"
+        - "validate_by"
+    Coupon:
+      type: object
+      properties:
+        client_id:
+          type: string
+          example: "9b470a8f-9b11-493b-afed-f06c4ba6907d"
+        coupon_code:
+          type: string
+          example: "coupon_code"
+        date_end:
+          type: number
+          example: 1701388740
+        date_ini:
+          type: number
+          example: 1698796800
+        deletable:
+          type: boolean
+          example: false
+        id:
+          type: string
+          example: "9b470a8f-9b11-493b-afed-f06c4ba6907d"
+        incidence_field:
+          type: string
+          example: "products"
+        incidence_type:
+          type: string
+          example: "value"
+        incidence_value:
+          type: number
+          example: 10
+        is_active:
+          type: number
+          example: 1
+          enum: [0, 1]
+    CouponFull:
+      type: object
+      properties:
+        client_id:
+          type: string
+          example: "9b470a8f-9b11-493b-afed-f06c4ba6907d"
+        coupon_code:
+          type: string
+          example: "coupon_code"
+        created_at:
+          type: number
+          example: 1699619096
+        date_end:
+          type: number
+          example: 1701388740
+        date_ini:
+          type: number
+          example: 1698796800
+        deletable:
+          type: boolean
+          example: false
+        emails:
+          type: array
+          example: []
+        id:
+          type: string
+          example: "9b470a8f-9b11-493b-afed-f06c4ba6907d"
+        incidence_field:
+          type: string
+          example: "products"
+        incidence_type:
+          type: string
+          example: "value"
+        incidence_value:
+          type: number
+          example: 10
+        is_active:
+          type: number
+          example: 1
+          enum: [0, 1]
+        maximum_subscription_cycles:
+          type: number
+          example: 3
+        product_ids:
+          type: array
+          example: null
+        updated_at:
+          type: number
+          example: 1707294028
+        usage_contact:
+          type: number
+          example: 0
+        usage_total:
+          type: number
+          example: 0
+    CouponList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Coupon"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: null
+        total_rows:
+          type: number
+          example: 256
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 6e46401e-abad-4c06-8657-d84d447becbf
+        client_id:
+          type: string
+          example: 6e46401e-abad-4c06-8657-d84d447becbf
+        contact:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 6e46401e-abad-4c06-8657-d84d447becbf
+            name:
+              type: string
+              example: "Contact Name"
+            email:
+              type: string
+              example: "user@example.com"
+        product:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 6e46401e-abad-4c06-8657-d84d447becbf
+            name:
+              type: string
+              example: "Product Name"
+            marketplace_id:
+              type: string
+              example: "marketplace_id"
+            qty:
+              type: number
+              example: 1
+        marketplace:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "marketplace_id"
+            name:
+              type: string
+              example: "Marketplace Name"
+        has_tracking:
+          type: number
+          example: 1
+        status:
+          type: string
+          example: "approved"
+        payment_type:
+          type: string
+          example: credit_card
+        currency:
+          type: string
+          example: "BRL"
+        ordered_at:
+          type: number
+          example: 1703151137
+        value:
+          type: number
+          example: "9.99"
+    TransactionList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 20
+        previous_cursor:
+          type: string
+          example: null

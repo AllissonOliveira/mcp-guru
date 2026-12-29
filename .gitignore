@@ -1,0 +1,10 @@
+# Secrets — never commit. The API token lives here.
+.env
+.env.local
+
+node_modules/
+dist/
+coverage/
+*.log
+
+.DS_Store

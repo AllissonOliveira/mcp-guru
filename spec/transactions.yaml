@@ -1,0 +1,1636 @@
+openapi: 3.0.3
+info:
+  title: Transactions
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/transactions
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description: Pode pesquisar transações usando esta ação.
+
+
+        A ação retorna uma coleção paginada de transações.
+
+
+        A consulta deverá conter o filtro por data (cancelled_at, confirmed_at
+        ou ordered_at), incluindo sempre a data inicial e final e o período total
+        não poderá ser maior que 180 dias.
+
+
+        Caso a consulta contenha o filtro contact_id, invoice_id ou
+        subscription_id, os filtros por data (cancelled_at, confirmed_at ou
+        ordered_at) não serão obrigatórios.
+
+
+        O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: affiliation_marketplace_id
+          in: query
+          description: Código do Afiliado
+          schema:
+            type: string
+        - name: affiliation_name
+          in: query
+          description: Nome do Afiliado
+          schema:
+            type: string
+        - name: affiliation_option
+          in: query
+          description: >-
+            <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-opcoes-afiliacoes">Opção de afiliação</a>
+          schema:
+            type: string
+        - name: cancelled_at_ini
+          in: query
+          description: Data de cancelamento inicial (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: cancelled_at_end
+          in: query
+          description: Data de cancelamento final (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: confirmed_at_ini
+          in: query
+          description: Data de aprovação inicial (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: confirmed_at_end
+          in: query
+          description: Data de aprovação final (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: contact_id
+          in: query
+          description: ID do contato (UUID)
+          schema:
+            type: string
+        - name: contact_doc
+          in: query
+          description: Documento do contato
+          schema:
+            type: string
+        - name: contact_email
+          in: query
+          description: Email do contato
+          schema:
+            type: string
+        - name: contact_name
+          in: query
+          description: Nome do contato
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Cursor"
+        - name: invoice_id
+          in: query
+          description: ID da fatura (UUID)
+          schema:
+            type: string
+        - name: marketplace_id
+          in: query
+          description: ID da venda no marketplace
+          schema:
+            type: string
+        - name: marketplaces
+          in: query
+          style: form
+          explode: true
+          description: >-
+            <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-marketplaces">Lista de marketplaces</a>
+          schema:
+            type: array
+            items:
+              type: string
+        - name: ordered_at_ini
+          in: query
+          description: Data da venda inicial (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: ordered_at_end
+          in: query
+          description: Data da venda final (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: payment_types
+          in: query
+          style: form
+          explode: true
+          description: >-
+            <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-formas-pagamento">Lista de formas
+            de pagamento</a>
+          schema:
+            type: array
+            items:
+              type: string
+        - name: product_id
+          in: query
+          description: Id do produto (UUID)
+          schema:
+            type: string
+        - name: subscription_id
+          in: query
+          description: Id da assinatura (UUID)
+          schema:
+            type: string
+        - name: transaction_status
+          in: query
+          description: >-
+            <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-status-vendas">Lista de status da venda</a>
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+  /{id}:
+    get:
+      summary: Consultar (ID)
+      description: Pode consultar uma transação usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+  /{id}/activities:
+    get:
+      summary: Atividades
+      description: Consulta as atividades de uma transação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+        - $ref: "#/components/parameters/Cursor"
+        - name: created_at_ini
+          in: query
+          description: "Data inicial do período (formato YYYY-MM-DD). Obrigatória quando `created_at_end` é informada e deve ser menor ou igual a ela. O período máximo entre as datas é de 365 dias. Se nenhuma data for informada, retorna os últimos 6 meses."
+          example: "2024-01-01"
+          schema:
+            type: string
+            format: date
+        - name: created_at_end
+          in: query
+          description: "Data final do período (formato YYYY-MM-DD). Obrigatória quando `created_at_ini` é informada e deve ser maior ou igual a ela. O período máximo entre as datas é de 365 dias."
+          example: "2024-06-30"
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityList"
+  /{id}/br/invoice:
+    post:
+      summary: Informar Dados da Nota Fiscal (ID)
+      description: |-
+        Pode pesquisar informar os dados da Nota Fiscal usando esta ação.
+
+        #### Request
+
+        <table>
+                <thead>
+                    <th>
+                        Campo
+                    </th>
+                    <th>
+                        Tipo
+                    </th>
+                    <th>
+                        Obrigatório
+                    </th>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>nf_id</td>
+                        <td>string</td>
+                        <td>true</td>
+                    </tr>
+                    <tr>
+                        <td>xml_url</td>
+                        <td>url</td>
+                        <td>true</td>
+                    </tr>
+                    <tr>
+                        <td>pdf_url</td>
+                        <td>url</td>
+                        <td>true</td>
+                    </tr>
+                    <tr>
+                        <td>key</td>
+                        <td>string</td>
+                        <td>false</td>
+                    </tr>
+                    <tr>
+                        <td>issued_at</td>
+                        <td>date (yyyy-mm-dd)</td>
+                        <td>true</td>
+                    </tr>
+                </tbody>
+            </table>
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nf_id:
+                  type: string
+                  example: 7c213f96-7831-11eb-9439-0242ac130002
+                xml_url:
+                  type: string
+                  example: https://dominio.com/nota_fiscal.xml
+                pdf_url:
+                  type: string
+                  example: https://dominio.com/nota_fiscal.pdf
+                key:
+                  type: string
+                  example: Mr2DKE7SkEHZy57O
+                issued_at:
+                  type: string
+                  example: "2020-01-01"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nf_id:
+                    type: string
+                    example: 7c213f96-7831-11eb-9439-0242ac130002
+                  xml_url:
+                    type: string
+                    example: https://dominio.com/nota_fiscal.xml
+                  pdf_url:
+                    type: string
+                    example: https://dominio.com/nota_fiscal.pdf
+                  key:
+                    type: string
+                    example: Mr2DKE7SkEHZy57O
+                  issued_at:
+                    type: string
+                    example: "2020-01-01"
+  /{id}/buyer:
+    put:
+      summary: Atualizar Comprador (ID)
+      description: Atualiza os dados do comprador de uma transação através de seu id.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address:
+                  type: string
+                  example: Rua Evangelina
+                address_city:
+                  type: string
+                  example: Rio de Janeiro
+                address_comp:
+                  type: string
+                  example: "45"
+                address_country:
+                  type: string
+                  example: BR
+                address_district:
+                  type: string
+                  example: Olaria
+                address_number:
+                  type: string
+                  example: "45"
+                address_state:
+                  type: string
+                address_zip_code:
+                  type: string
+                  example: RJ
+                company_name:
+                  type: string
+                  example: ""
+                doc:
+                  type: string
+                  example: "21073250"
+                email:
+                  type: string
+                  example: dev1@digitalmanager.guru
+                name:
+                  type: string
+                  example: Comprador de Testes
+                phone_local_code:
+                  type: string
+                  example: "55"
+                phone_number:
+                  type: string
+                  example: "21999999999"
+                update_contact:
+                  type: boolean
+                  example: true
+              required:
+                - address_country
+                - email
+                - name
+                - phone_local_code
+                - phone_number
+                - update_contact
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contact_address:
+                    type: string
+                    example: Rua Evangelina
+                  contact_address_city:
+                    type: string
+                    example: Rio de Janeiro
+                  contact_address_comp:
+                    type: string
+                    example: "45"
+                  contact_address_country:
+                    type: string
+                    example: BR
+                  contact_address_district:
+                    type: string
+                    example: Olaria
+                  contact_address_number:
+                    type: string
+                    example: "45"
+                  contact_address_state:
+                    type: string
+                    example: RJ
+                  contact_address_zip_code:
+                    type: string
+                    example: "21073250"
+                  contact_company_name:
+                    type: string
+                    example: null
+                    nullable: true
+                  contact_doc:
+                    type: string
+                    example: "012345678901"
+                  contact_email:
+                    type: string
+                    example: dev1@digitalmanager.guru
+                  contact_name:
+                    type: string
+                    example: Comprador de Testes
+                  contact_phone_local_code:
+                    type: string
+                    example: "55"
+                  contact_phone_number:
+                    type: string
+                    example: "21999999999"
+  /{id}/chargeback:
+    post:
+      summary: Marcar como chargeback (ID)
+      description: Pode marcar uma transação como chargeback.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                  example: Cliente contestou a compra
+              required:
+                - comment
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+  /{id}/order-bumps:
+    get:
+      summary: Listar Order Bump (ID)
+      description: Pode listar as transações do Order Bump usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+  /{id}/refund:
+    post:
+      summary: Reembolsar (ID)
+      description: Pode reembolsar uma transação usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                  example: "Refund comment."
+              required:
+                - comment
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  marketplace_refund:
+                    type: number
+                    example: 1
+                  status:
+                    type: string
+                    example: success
+  /{id}/reissue:
+    post:
+      summary: Reemitir Boleto Bancário (ID)
+      description: Pode reemitir o boleto bancário de uma transação usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+  /{id}/etickets:
+    get:
+      summary: Listar Etickets (ID)
+      description: Lista os Etickets de uma transação. O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/TransactionId"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EticketList"
+  /{marketplaceName}/{marketplaceId}:
+    get:
+      summary: Consultar (Marketplace)
+      description: Pode consultar uma transação usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+  /{marketplaceName}/{marketplaceId}/activities:
+    get:
+      summary: Atividades
+      description: Consulta as atividades de uma transação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+        - $ref: "#/components/parameters/Cursor"
+        - name: created_at_ini
+          in: query
+          description: "Data inicial do período (formato YYYY-MM-DD). Obrigatória quando `created_at_end` é informada e deve ser menor ou igual a ela. O período máximo entre as datas é de 365 dias. Se nenhuma data for informada, retorna os últimos 6 meses."
+          example: "2024-01-01"
+          schema:
+            type: string
+            format: date
+        - name: created_at_end
+          in: query
+          description: "Data final do período (formato YYYY-MM-DD). Obrigatória quando `created_at_ini` é informada e deve ser maior ou igual a ela. O período máximo entre as datas é de 365 dias."
+          example: "2024-06-30"
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityList"
+  /{marketplaceName}/{marketplaceId}/br/invoice:
+    post:
+      summary: Informar Dados da Nota Fiscal (Marketplace)
+      description: |-
+        Pode pesquisar informar os dados da Nota Fiscal usando esta ação.
+
+        #### Request
+
+        <table>
+                <thead>
+                    <th>
+                        Campo
+                    </th>
+                    <th>
+                        Tipo
+                    </th>
+                    <th>
+                        Obrigatório
+                    </th>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>nf_id</td>
+                        <td>string</td>
+                        <td>true</td>
+                    </tr>
+                    <tr>
+                        <td>xml_url</td>
+                        <td>url</td>
+                        <td>true</td>
+                    </tr>
+                    <tr>
+                        <td>pdf_url</td>
+                        <td>url</td>
+                        <td>true</td>
+                    </tr>
+                    <tr>
+                        <td>key</td>
+                        <td>string</td>
+                        <td>false</td>
+                    </tr>
+                    <tr>
+                        <td>issued_at</td>
+                        <td>date (yyyy-mm-dd)</td>
+                        <td>true</td>
+                    </tr>
+                </tbody>
+            </table>
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nf_id:
+                  type: string
+                  example: 7c213f96-7831-11eb-9439-0242ac130002
+                xml_url:
+                  type: string
+                  example: https://dominio.com/nota_fiscal.xml
+                pdf_url:
+                  type: string
+                  example: https://dominio.com/nota_fiscal.pdf
+                key:
+                  type: string
+                  example: Mr2DKE7SkEHZy57O
+                issued_at:
+                  type: string
+                  example: "2020-01-01"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nf_id:
+                    type: string
+                    example: 7c213f96-7831-11eb-9439-0242ac130002
+                  xml_url:
+                    type: string
+                    example: https://dominio.com/nota_fiscal.xml
+                  pdf_url:
+                    type: string
+                    example: https://dominio.com/nota_fiscal.pdf
+                  key:
+                    type: string
+                    example: Mr2DKE7SkEHZy57O
+                  issued_at:
+                    type: string
+                    example: "2020-01-01"
+  /{marketplaceName}/{marketplaceId}/buyer:
+    put:
+      summary: Atualizar Comprador (Marketplace)
+      description: Atualiza os dados do comprador de uma transação através de seu id.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address:
+                  type: string
+                  example: Rua Evangelina
+                address_city:
+                  type: string
+                  example: Rio de Janeiro
+                address_comp:
+                  type: string
+                  example: "45"
+                address_country:
+                  type: string
+                  example: BR
+                address_district:
+                  type: string
+                  example: Olaria
+                address_number:
+                  type: string
+                  example: "45"
+                address_state:
+                  type: string
+                address_zip_code:
+                  type: string
+                  example: RJ
+                company_name:
+                  type: string
+                  example: ""
+                doc:
+                  type: string
+                  example: "21073250"
+                email:
+                  type: string
+                  example: dev1@digitalmanager.guru
+                name:
+                  type: string
+                  example: Comprador de Testes
+                phone_local_code:
+                  type: string
+                  example: "55"
+                phone_number:
+                  type: string
+                  example: "21999999999"
+                update_contact:
+                  type: boolean
+                  example: true
+              required:
+                - address_country
+                - email
+                - name
+                - phone_local_code
+                - phone_number
+                - update_contact
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contact_address:
+                    type: string
+                    example: Rua Evangelina
+                  contact_address_city:
+                    type: string
+                    example: Rio de Janeiro
+                  contact_address_comp:
+                    type: string
+                    example: "45"
+                  contact_address_country:
+                    type: string
+                    example: BR
+                  contact_address_district:
+                    type: string
+                    example: Olaria
+                  contact_address_number:
+                    type: string
+                    example: "45"
+                  contact_address_state:
+                    type: string
+                    example: RJ
+                  contact_address_zip_code:
+                    type: string
+                    example: "21073250"
+                  contact_company_name:
+                    type: string
+                    example: null
+                    nullable: true
+                  contact_doc:
+                    type: string
+                    example: "012345678901"
+                  contact_email:
+                    type: string
+                    example: dev1@digitalmanager.guru
+                  contact_name:
+                    type: string
+                    example: Comprador de Testes
+                  contact_phone_local_code:
+                    type: string
+                    example: "55"
+                  contact_phone_number:
+                    type: string
+                    example: "21999999999"
+  /{marketplaceName}/{marketplaceId}/chargeback:
+    post:
+      summary: Marcar como chargeback (Marketplace)
+      description: Pode marcar uma transação como chargeback.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                  example: Cliente contestou a compra
+              required:
+                - comment
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+  /{marketplaceName}/{marketplaceId}/order-bumps:
+    get:
+      summary: Listar Order Bump (Marketplace)
+      description: Pode listar as transações do Order Bump usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+  /{marketplaceName}/{marketplaceId}/refund:
+    post:
+      summary: Reembolsar (Marketplace)
+      description: Pode reembolsar uma transação usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                  example: "Refund comment."
+              required:
+                - comment
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  marketplace_refund:
+                    type: number
+                    example: 1
+                  status:
+                    type: string
+                    example: success
+  /{marketplaceName}/{marketplaceId}/reissue:
+    post:
+      summary: Reemitir Boleto Bancário (Marketplace)
+      description: Pode reemitir o boleto bancário de uma transação usando esta ação.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+  /{marketplaceName}/{marketplaceId}/etickets:
+    get:
+      summary: Listar Etickets (Marketplace)
+      description: Lista os Etickets de uma transação. O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/MarketplaceName"
+        - $ref: "#/components/parameters/MarketplaceId"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EticketList"
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    TransactionId:
+      name: id
+      in: path
+      description: ID da transação
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+    MarketplaceName:
+      name: marketplaceName
+      in: path
+      description: Nome do Marketplace
+      required: true
+      example: marketplace_name
+      schema:
+        type: string
+    MarketplaceId:
+      name: marketplaceId
+      in: path
+      description: ID do Marketplace
+      required: true
+      example: marketplace_id
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+  schemas:
+    Transaction:
+      type: object
+      properties:
+        affiliations:
+          type: array
+          items:
+            type: object
+            properties:
+              affiliates_group_name:
+                type: string
+                example: "affiliates_group_name"
+              contact_email:
+                type: string
+                example: user@example.com
+              contacts_group_id:
+                type: string
+                example: "9d4c0e87-7bc5-402d-a1b5-ae2cbb442913"
+              contacts_group_name:
+                type: string
+                example: "contacts_group_name"
+              currency:
+                type: string
+                example: BRL
+              fee:
+                type: number
+              id:
+                type: string
+                example: 8dfc3c49-271c-4f36-9cf3-c917bc5deb41
+              marketplace_id:
+                type: string
+                example: marketplace_id
+              name:
+                type: string
+                example: Affiliate Name
+              net_value:
+                type: number
+                example: 75
+              value:
+                type: number
+                example: 75
+              recipient_id:
+                type: string
+                example: "9d4c0e87-7bc5-402d-a1b5-ae2cbb442913"
+              recipient_marketplace_id:
+                type: string
+                example: "re_cko2pczt40c520h9tusdzbvjb"
+        checkout_invoice_url:
+          type: string
+          nullable: true
+          example: "https://clkdmg.site/invoice/a1b2c3d4-0000-0000-0000-000000000001"
+        checkout_url:
+          type: string
+          example: "https:example.dev/pay/12345/invoice"
+        contact:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 8dfc3c49-271c-4f36-9cf3-c917bc5deb41
+            name:
+              type: string
+              example: Contact Name
+            company_name:
+              type: string
+              example: Company Name
+            email:
+              type: string
+              example: user@example.com
+            doc:
+              type: string
+              example: "012345678901"
+            phone_number:
+              type: string
+              example: "21983491234"
+            phone_local_code:
+              type: string
+              example: "55"
+            address:
+              type: string
+              example: Rua Evangelina
+            address_number:
+              type: string
+              example: "45"
+            address_comp:
+              type: string
+              example: Casa
+            address_district:
+              type: string
+              example: Olaria
+            address_city:
+              type: string
+              example: Rio de Janeiro
+            address_state:
+              type: string
+              example: RJ
+            address_state_full_name:
+              type: string
+              example: Rio de Janeiro
+            address_country:
+              type: string
+              example: BR
+            address_zip_code:
+              type: string
+              example: "21073250"
+            lead:
+              type: array
+              items:
+                type: object
+                properties:
+                  first_tracking:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      publisher:
+                        type: string
+                      tracked_at:
+                        type: string
+                      type:
+                        type: string
+                  last_tracking:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      publisher:
+                        type: string
+                      tracked_at:
+                        type: string
+                      type:
+                        type: string
+        contracts:
+          type: object
+        dates:
+          type: object
+          properties:
+            canceled_at:
+              type: number
+              nullable: true
+            confirmed_at:
+              type: number
+              example: 1618512480
+            created_at:
+              type: number
+              example: 1618512480
+            expires_at:
+              type: number
+              nullable: true
+            ordered_at:
+              type: number
+              example: 1618512480
+            unavailable_until:
+              type: number
+              example: 1621104480
+            updated_at:
+              type: number
+              example: 1618514504
+            warranty_until:
+              type: number
+              example: 1621104480
+        ecommerces:
+          type: object
+        extras:
+          type: object
+          properties:
+            accepted_terms_url:
+              type: number
+              enum:
+                - 0
+                - 1
+            accepted_privacy_policy_url:
+              type: number
+              enum:
+                - 0
+                - 1
+        has_order_bump:
+          type: number
+          example: 0
+        id:
+          type: string
+          example: 9333ee25-64b5-4bd4-a0fd-4f35f95eb7cf
+        infrastructure:
+          type: object
+          properties:
+            ip:
+              type: string
+            city:
+              type: string
+            host:
+              type: string
+            region:
+              type: string
+            country:
+              type: string
+            user_agent:
+              type: string
+            city_lat_long:
+              type: string
+        invoice:
+          type: object
+          properties:
+            charge_at:
+              type: string
+            created_at:
+              type: string
+            cycle:
+              type: integer
+            discount_value:
+              type: number
+            id:
+              type: string
+            increment_value:
+              type: number
+            period_end:
+              type: string
+            period_start:
+              type: string
+            status:
+              type: string
+            tax_value:
+              type: string
+            tries:
+              type: string
+            try:
+              type: string
+            type:
+              type: string
+            value:
+              type: number
+        is_order_bump:
+          type: number
+          example: 0
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        last_transaction:
+          type: object
+          properties:
+            id:
+              type: string
+            url:
+              type: string
+        payment:
+          type: object
+          properties:
+            affiliate_value:
+              type: number
+              example: 0
+            acquirer:
+              type: object
+              properties:
+                code:
+                  type: string
+                  example: ""
+                message:
+                  type: string
+                  example: ""
+                name:
+                  type: string
+                  example: ""
+                tid:
+                  type: string
+                  example: ""
+            can_try_again:
+              type: number
+              example: 1
+            coupon:
+              nullable: true
+            currency:
+              type: string
+              example: BRL
+            presentment_currency:
+              type: string
+              description: Moeda em que o comprador pagou o valor.
+              example: USD
+            discount_value:
+              type: number
+              example: 0
+            gross:
+              type: number
+              example: 358.8
+            installments:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 71.76
+                qty:
+                  type: number
+                  example: 5
+                interest:
+                  type: number
+                  example: 0
+            marketplace_id:
+              type: string
+              example: ch_8BV4k2xHNmCVkmdf
+            marketplace_name:
+              type: string
+              example: mundipagg
+            marketplace_value:
+              type: number
+              example: 0
+            method:
+              type: string
+              example: credit_card
+            net:
+              type: number
+              example: 358.8
+            processing_times:
+              type: object
+              properties:
+                started_at:
+                  type: string
+                  example: ""
+                finished_at:
+                  type: string
+                  example: ""
+                delay_in_seconds:
+                  type: string
+                  example: ""
+            refund_reason:
+              type: string
+              example: ""
+            refuse_reason:
+              type: string
+              example: Stone|Aprovado
+            tax:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 0
+                rate:
+                  type: number
+                  example: 0
+            total:
+              type: number
+              example: 358.8
+            credit_card:
+              type: object
+              properties:
+                brand:
+                  type: string
+                  example: mastercard
+                expiration_month:
+                  type: string
+                  example: ""
+                expiration_year:
+                  type: string
+                  example: ""
+                first_digits:
+                  type: string
+                  example: "552236"
+                id:
+                  type: string
+                  example: card_LqYA750xUdc1no6R
+                last_digits:
+                  type: string
+                  example: "4284"
+        product:
+          $ref: "#/components/schemas/Product"
+        self_attribution:
+          type: object
+          properties:
+            title:
+              type: string
+              example: "Como você conheceu nosso produto?"
+            answer:
+              type: string
+              example: "google"
+        shipment:
+          type: object
+          properties:
+            carrier:
+              type: string
+              example: ""
+            service:
+              type: string
+              example: ""
+            tracking:
+              type: string
+              example: ""
+            value:
+              type: number
+              example: 0
+            status:
+              type: string
+              example: ""
+            delivery_time:
+              type: string
+              example: ""
+        shipping:
+          type: object
+          properties:
+            name:
+              type: string
+              example: Standard
+            value:
+              type: number
+              example: 0
+        status:
+          type: string
+          example: approved
+        subscription:
+          type: object
+          properties:
+            can_cancel:
+              type: number
+              example: 1
+            canceled_at:
+              nullable: true
+            charged_every_days:
+              type: number
+              example: 360
+            charged_times:
+              type: number
+              example: 1
+            id:
+              type: string
+              example: sub_RGpKLw1c2fj6ljo5
+            internal_id:
+              type: string
+              example: 9333ee25-415e-42fd-aef8-db85184a62fe
+            last_status:
+              type: string
+              example: active
+            last_status_at:
+              type: number
+              example: 1614042397
+            name:
+              type: string
+              example: Produto de Teste
+            started_at:
+              type: number
+              example: 1613952000
+            subscription_code:
+              type: string
+              example: sub_RGpKLw1c2fj6ljo5
+            trial_days:
+              type: number
+              example: 0
+            trial_finished_at:
+              nullable: true
+            trial_started_at:
+              nullable: true
+        trackings:
+          type: object
+          properties:
+            source:
+              nullable: true
+            checkout_source:
+              nullable: true
+            utm_source:
+              nullable: true
+            utm_campaign:
+              nullable: true
+            utm_medium:
+              nullable: true
+            utm_content:
+              nullable: true
+            utm_term:
+              nullable: true
+            pptc:
+              type: array
+              items:
+                type: object
+                properties:
+                  tracking_id:
+                    type: string
+                  tracking_name:
+                    type: string
+                  tracking_type:
+                    type: string
+                  tracking_publisher:
+                    type: string
+                  user_name:
+                    type: string
+                  checkout_id:
+                    type: string
+                  checkout_name:
+                    type: string
+                  utm_campaign:
+                    type: string
+                  utm_medium:
+                    type: string
+                  utm_term:
+                    type: string
+                  utm_content:
+                    type: string
+        type:
+          type: string
+          example: producer
+    TransactionList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "1614042397"
+        image_url:
+          type: string
+          example: ""
+        internal_id:
+          type: string
+          example: 9333d6a8-344a-4765-9397-c3f860289709
+        marketplace_id:
+          type: string
+          example: "1614042397"
+        marketplace_name:
+          type: string
+          example: mundipagg
+        name:
+          type: string
+          example: Produto de Teste
+        group:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "a038a2c8-ef55-415e-b45d-3a5a3d6a74e6"
+            name:
+              type: string
+              example: "grupo 1"
+        offer:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        producer:
+          type: object
+          properties:
+            marketplace_id:
+              type: string
+              example: "012345678901"
+            name:
+              type: string
+              example: Producer Name
+            contact_email:
+              type: string
+              example: user@example.com
+        qty:
+          type: number
+          example: 1
+        total_value:
+          type: number
+          example: 358.8
+        type:
+          type: string
+          example: plan
+        unit_value:
+          type: number
+          example: 358.8
+    Activity:
+      type: object
+      properties:
+        activity_id:
+          type: string
+          example: 9b67cdf6-9582-4aa6-a757-aefd0f9d7429,
+        queued_at:
+          type: number
+          example: 1709634897,
+        started_at:
+          type: number
+          example: 1709634897,
+        finished_at:
+          type: number
+          example: 1709634897,
+        data:
+          type: string
+        transaction_id:
+          type: string
+          example: 9b495283-ebb6-4014-8b7b-dadd91f6471d,
+        type:
+          type: string
+          example: invoice_transactional_email
+        created_at:
+          type: number
+          example: 1709634897
+    ActivityList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+    EticketList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Eticket"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: null
+        total_rows:
+          type: number
+          example: 256
+    Eticket:
+      type: object
+      properties:
+        code:
+          type: string
+          example: etkt_123456789
+        email:
+          type: string
+          format: email
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        phone_local_code:
+          type: string
+          example: "55"
+        phone_number:
+          type: string
+        product_name:
+          type: string
+        start_at:
+          type: integer
+          format: timestamp
+        status:
+          type: string

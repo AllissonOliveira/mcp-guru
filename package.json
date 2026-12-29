@@ -1,0 +1,39 @@
+{
+  "name": "mcp-guru",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server for the Digital Manager Guru API (Médico na Prática)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "lint:fix": "eslint src test --fix",
+    "codegen": "openapi-typescript spec/transactions.yaml -o src/generated/transactions.d.ts && openapi-typescript spec/subscriptions.yaml -o src/generated/subscriptions.d.ts",
+    "spec:fetch": "bash scripts/fetch-specs.sh",
+    "spec:drift": "bash scripts/fetch-specs.sh --check",
+    "inspect": "npx -y @modelcontextprotocol/inspector node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "p-throttle": "^8.1.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "msw": "^2.15.0",
+    "openapi-typescript": "^7.13.0",
+    "tsx": "^4.23.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.64.0",
+    "vitest": "^4.1.10"
+  }
+}

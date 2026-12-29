@@ -1,0 +1,946 @@
+openapi: 3.0.3
+info:
+  title: Affiliations
+  version: 2.0.0
+servers:
+  - url: https://digitalmanager.guru/api/v2/affiliations
+paths:
+  /:
+    get:
+      summary: Pesquisar
+      description: Os parametros são passados na url (query string). A ação
+        retorna uma coleção paginada de afiliações.
+
+
+        O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - name: contact_ids
+          in: query
+          style: form
+          explode: true
+          description: Lista de ids de contactos
+          example: "964fe215-d8a3-4f06-9cf9-62713f906641"
+          schema:
+            type: array
+            items:
+              type: string
+        - $ref: "#/components/parameters/Cursor"
+        - name: is_active
+          in: query
+          example: 1
+          schema:
+            type: number
+            enum:
+              - 0
+              - 1
+        - name: marketplace_id
+          in: query
+          description: ID do afiliado no marketplace
+          schema:
+            type: string
+        - name: marketplaces
+          in: query
+          description: <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-marketplaces">Lista de marketplaces</a>
+          schema:
+            type: string
+        - name: name
+          in: query
+          description: Nome do Afiliado
+          schema:
+            type: string
+        - name: product_ids
+          in: query
+          style: form
+          explode: true
+          description: Lista de IDs de produtos
+          example: "964fe215-d8a3-4f06-9cf9-62713f906641"
+          schema:
+            type: array
+            items:
+              type: string
+        - name: type
+          in: query
+          description: <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-tipos-afiliacoes">Lista de tipos da afiliação</a>
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateList"
+  /{id}:
+    get:
+      summary: Consultar
+      description: Consulta uma afiliação a partir de seu código.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/AffiliateId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+  /{id}/assets:
+    get:
+      summary: Listar Recursos
+      description: Lista recursos relacionados a uma afiliação
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/AffiliateId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    asset_id:
+                      type: string
+                      example: YQD9XUBA
+                    description:
+                      type: string
+                      example: Description
+                    marketplace_id:
+                      type: string
+                      example: V9UBI55C
+                    name:
+                      type: string
+                      example: John Doe
+                    product:
+                      type: object
+                      properties:
+                        marketplace_id:
+                          type: string
+                          example: "1658329531"
+                        marketplace_name:
+                          type: string
+                          example: PagarMe
+                        name:
+                          type: string
+                          example: pagarme - produto
+                    link:
+                      type: string
+                      example: https://digitalmanager.guru/aff/YQD9XUBA/V9UBI55C
+                    type:
+                      type: string
+                      example: link
+  /{id}/commission:
+    put:
+      summary: Atualizar commissão
+      description: Atualiza commissão do afiliado.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/AffiliateId"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  example: percentage
+                  enum:
+                    - percentage
+                    - flat
+                value:
+                  type: number
+                  example: 7
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+  /{id}/transactions:
+    get:
+      summary: Listar Transações
+      description: Lista as transações relacionados a uma afiliação.
+
+        A ação retorna uma coleção paginada de transações.
+
+
+        A consulta deverá conter o filtro por data (cancelled_at, confirmed_at
+        ou ordered_at), incluindo sempre a data inicial e final e o período total
+        não poderá ser maior que 365 dias.
+
+
+        Caso a consulta contenha o filtro contact_id, invoice_id ou
+        subscription_id, os filtros por data (cancelled_at, confirmed_at ou
+        ordered_at) não serão obrigatórios.
+
+
+        O valor `total_rows` é apenas apresentado na primeira página.
+      parameters:
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/Accept"
+        - $ref: "#/components/parameters/AffiliateId"
+        - $ref: "#/components/parameters/Cursor"
+        - name: cancelled_at_ini
+          in: query
+          description: Data de cancelamento inicial (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: cancelled_at_end
+          in: query
+          description: Data de cancelamento final (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: confirmed_at_ini
+          in: query
+          description: Data de aprovação inicial (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: confirmed_at_end
+          in: query
+          description: Data de aprovação final (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: contact_id
+          in: query
+          description: ID do contato (UUID)
+          schema:
+            type: string
+        - name: contact_doc
+          in: query
+          description: Documento do contato
+          schema:
+            type: string
+        - name: contact_email
+          in: query
+          description: Email do contato
+          schema:
+            type: string
+        - name: contact_name
+          in: query
+          description: Nome do contato
+          schema:
+            type: string
+        - name: invoice_id
+          in: query
+          description: ID da fatura (UUID)
+          schema:
+            type: string
+        - name: marketplace_id
+          in: query
+          description: ID da venda no marketplace
+          schema:
+            type: string
+        - name: marketplaces
+          in: query
+          description: >-
+            <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-marketplaces">Lista de marketplaces</a>
+          schema:
+            type: array
+        - name: ordered_at_ini
+          in: query
+          description: Data da venda inicial (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: ordered_at_end
+          in: query
+          description: Data da venda final (YYYY-MM-DD)
+          schema:
+            type: string
+        - name: payment_types
+          in: query
+          description: >-
+            <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-formas-pagamento">Lista de formas de pagamento</a>
+          schema:
+            type: array
+        - name: subscription_id
+          in: query
+          description: Id da assinatura (UUID)
+          schema:
+            type: string
+        - name: transaction_status
+          in: query
+          description: >-
+            <a href="https://api.docs.digitalmanager.guru/listas-auxiliares-status-vendas">Lista de status da venda</a>
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+components:
+  parameters:
+    Authorization:
+      name: Authorization
+      in: header
+      description: e.g. Bearer {user_token}
+      required: true
+      schema:
+        type: string
+      example: Bearer {user_token}
+    Accept:
+      name: Accept
+      in: header
+      description: e.g. application/json
+      required: false
+      schema:
+        type: string
+      example: application/json
+    AffiliateId:
+      name: id
+      in: path
+      description: ID da Afiliação
+      required: true
+      example: 964fe215-d8a3-4f06-9cf9-62713f906641
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+      example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+  schemas:
+    Affiliate:
+      type: object
+      properties:
+        commission:
+          type: object
+          properties:
+            type:
+              type: string
+              example: percentage
+            value:
+              type: string
+              example: "7.00"
+        contact:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 964fe215-d8a3-4f06-9cf9-62713f906641
+            name:
+              type: string
+              example: "John Doe"
+        deletable:
+          type: number
+          example: 1
+        editable:
+          type: number
+          example: 1
+        id:
+          type: string
+          example: 970b1f0b-57d3-4fae-ade7-1000ee3400da
+        is_active:
+          type: number
+          example: 1
+        marketplace_id:
+          type: string
+          example: "LGFW3UKY"
+        marketplace_name:
+          type: string
+          example: "asaas"
+        name:
+          type: string
+          example: "John Doe"
+        product:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Produto de Teste"
+            id:
+              type: string
+              example: "969e2a03-0a10-460f-be75-dadaed6f6b53"
+        type:
+          type: string
+          example: referral
+        updated_at:
+          type: number
+          example: 1660740212
+    AffiliateList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Affiliate"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    Transaction:
+      type: object
+      properties:
+        affiliations:
+          type: array
+          items:
+            type: object
+            properties:
+              affiliates_group_name:
+                type: string
+                example: "affiliates_group_name"
+              contact_email:
+                type: string
+                example: user@example.com
+              currency:
+                type: string
+                example: BRL
+              fee:
+                type: number
+              id:
+                type: string
+                example: 8dfc3c49-271c-4f36-9cf3-c917bc5deb41
+              marketplace_id:
+                type: string
+                example: marketplace_id
+              name:
+                type: string
+                example: Affiliate Name
+              net_value:
+                type: number
+                example: 75
+              value:
+                type: number
+                example: 75
+        contact:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 8dfc3c49-271c-4f36-9cf3-c917bc5deb41
+            name:
+              type: string
+              example: Contact Name
+            company_name:
+              type: string
+              example: Company Name
+            email:
+              type: string
+              example: user@example.com
+            doc:
+              type: string
+              example: "012345678901"
+            phone_number:
+              type: string
+              example: "21983491234"
+            phone_local_code:
+              type: string
+              example: "55"
+            address:
+              type: string
+              example: Rua Evangelina
+            address_number:
+              type: string
+              example: "45"
+            address_comp:
+              type: string
+              example: Casa
+            address_district:
+              type: string
+              example: Olaria
+            address_city:
+              type: string
+              example: Rio de Janeiro
+            address_state:
+              type: string
+              example: RJ
+            address_state_full_name:
+              type: string
+              example: Rio de Janeiro
+            address_country:
+              type: string
+              example: BR
+            address_zip_code:
+              type: string
+              example: "21073250"
+            lead:
+              type: array
+              items:
+                type: object
+                properties:
+                  first_tracking:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      publisher:
+                        type: string
+                      tracked_at:
+                        type: string
+                      type:
+                        type: string
+                  last_tracking:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      publisher:
+                        type: string
+                      tracked_at:
+                        type: string
+                      type:
+                        type: string
+        contracts:
+          type: object
+        dates:
+          type: object
+          properties:
+            canceled_at:
+              type: number
+              nullable: true
+            confirmed_at:
+              type: number
+              example: 1618512480
+            created_at:
+              type: number
+              example: 1618512480
+            expires_at:
+              type: number
+              nullable: true
+            ordered_at:
+              type: number
+              example: 1618512480
+            unavailable_until:
+              type: number
+              example: 1621104480
+            updated_at:
+              type: number
+              example: 1618514504
+            warranty_until:
+              type: number
+              example: 1621104480
+        ecommerces:
+          type: object
+        extras:
+          type: object
+          properties:
+            accepted_terms_url:
+              type: number
+              enum:
+                - 0
+                - 1
+            accepted_privacy_policy_url:
+              type: number
+              enum:
+                - 0
+                - 1
+        has_order_bump:
+          type: number
+          example: 0
+        id:
+          type: string
+          example: 9333ee25-64b5-4bd4-a0fd-4f35f95eb7cf
+        infrastructure:
+          type: object
+          properties:
+            ip:
+              type: string
+            city:
+              type: string
+            host:
+              type: string
+            region:
+              type: string
+            country:
+              type: string
+            user_agent:
+              type: string
+            city_lat_long:
+              type: string
+        invoice:
+          type: object
+          properties:
+            charge_at:
+              type: string
+            created_at:
+              type: string
+            cycle:
+              type: integer
+            discount_value:
+              type: number
+            id:
+              type: string
+            increment_value:
+              type: number
+            period_end:
+              type: string
+            period_start:
+              type: string
+            status:
+              type: string
+            tax_value:
+              type: string
+            tries:
+              type: string
+            try:
+              type: string
+            type:
+              type: string
+            value:
+              type: number
+        is_order_bump:
+          type: number
+          example: 0
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        last_transaction:
+          type: object
+          properties:
+            id:
+              type: string
+            url:
+              type: string
+        payment:
+          type: object
+          properties:
+            affiliate_value:
+              type: number
+              example: 0
+            acquirer:
+              type: object
+              properties:
+                code:
+                  type: string
+                  example: ""
+                message:
+                  type: string
+                  example: ""
+                name:
+                  type: string
+                  example: ""
+                tid:
+                  type: string
+                  example: ""
+            can_try_again:
+              type: number
+              example: 1
+            coupon:
+              nullable: true
+            currency:
+              type: string
+              example: BRL
+            discount_value:
+              type: number
+              example: 0
+            gross:
+              type: number
+              example: 358.8
+            installments:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 71.76
+                qty:
+                  type: number
+                  example: 5
+                interest:
+                  type: number
+                  example: 0
+            marketplace_id:
+              type: string
+              example: ch_8BV4k2xHNmCVkmdf
+            marketplace_name:
+              type: string
+              example: mundipagg
+            marketplace_value:
+              type: number
+              example: 0
+            method:
+              type: string
+              example: credit_card
+            net:
+              type: number
+              example: 358.8
+            processing_times:
+              type: object
+              properties:
+                started_at:
+                  type: string
+                  example: ""
+                finished_at:
+                  type: string
+                  example: ""
+                delay_in_seconds:
+                  type: string
+                  example: ""
+            refund_reason:
+              type: string
+              example: ""
+            refuse_reason:
+              type: string
+              example: Stone|Aprovado
+            tax:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 0
+                rate:
+                  type: number
+                  example: 0
+            total:
+              type: number
+              example: 358.8
+            credit_card:
+              type: object
+              properties:
+                brand:
+                  type: string
+                  example: mastercard
+                expiration_month:
+                  type: string
+                  example: ""
+                expiration_year:
+                  type: string
+                  example: ""
+                first_digits:
+                  type: string
+                  example: "552236"
+                id:
+                  type: string
+                  example: card_LqYA750xUdc1no6R
+                last_digits:
+                  type: string
+                  example: "4284"
+        product:
+          $ref: "#/components/schemas/Product"
+        shipment:
+          type: object
+          properties:
+            carrier:
+              type: string
+              example: ""
+            service:
+              type: string
+              example: ""
+            tracking:
+              type: string
+              example: ""
+            value:
+              type: number
+              example: 0
+            status:
+              type: string
+              example: ""
+            delivery_time:
+              type: string
+              example: ""
+        shipping:
+          type: object
+          properties:
+            name:
+              type: string
+              example: Standard
+            value:
+              type: number
+              example: 0
+        status:
+          type: string
+          example: approved
+        subscription:
+          type: object
+          properties:
+            can_cancel:
+              type: number
+              example: 1
+            canceled_at:
+              nullable: true
+            charged_every_days:
+              type: number
+              example: 360
+            charged_times:
+              type: number
+              example: 1
+            id:
+              type: string
+              example: sub_RGpKLw1c2fj6ljo5
+            internal_id:
+              type: string
+              example: 9333ee25-415e-42fd-aef8-db85184a62fe
+            last_status:
+              type: string
+              example: active
+            last_status_at:
+              type: number
+              example: 1614042397
+            name:
+              type: string
+              example: Produto de Teste
+            started_at:
+              type: number
+              example: 1613952000
+            subscription_code:
+              type: string
+              example: sub_RGpKLw1c2fj6ljo5
+            trial_days:
+              type: number
+              example: 0
+            trial_finished_at:
+              nullable: true
+            trial_started_at:
+              nullable: true
+        trackings:
+          type: object
+          properties:
+            source:
+              nullable: true
+            checkout_source:
+              nullable: true
+            utm_source:
+              nullable: true
+            utm_campaign:
+              nullable: true
+            utm_medium:
+              nullable: true
+            utm_content:
+              nullable: true
+            utm_term:
+              nullable: true
+            pptc:
+              type: array
+              items:
+                type: object
+                properties:
+                  tracking_id:
+                    type: string
+                  tracking_name:
+                    type: string
+                  tracking_type:
+                    type: string
+                  tracking_publisher:
+                    type: string
+                  user_name:
+                    type: string
+                  checkout_id:
+                    type: string
+                  checkout_name:
+                    type: string
+                  utm_campaign:
+                    type: string
+                  utm_medium:
+                    type: string
+                  utm_term:
+                    type: string
+                  utm_content:
+                    type: string
+        type:
+          type: string
+          example: producer
+    TransactionList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        has_more_pages:
+          type: number
+          example: 1
+        next_cursor:
+          type: string
+          example: eyJuYW1lIjoidHJhY2tpbmcgbmFtZSIsInByb2R1Y3RfaWQiOiJkNjZiZTBlYS1mYTYzLTRjOWMtOTVhZS01ZGQyNzllZTUwMjQiLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+        on_first_page:
+          type: number
+          example: 1
+        on_last_page:
+          type: number
+          example: 0
+        per_page:
+          type: number
+          example: 50
+        previous_cursor:
+          type: string
+          example: 50
+        total_rows:
+          type: number
+          example: 256
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "1614042397"
+        image_url:
+          type: string
+          example: ""
+        internal_id:
+          type: string
+          example: 9333d6a8-344a-4765-9397-c3f860289709
+        marketplace_id:
+          type: string
+          example: "1614042397"
+        marketplace_name:
+          type: string
+          example: mundipagg
+        name:
+          type: string
+          example: Produto de Teste
+        offer:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        producer:
+          type: object
+          properties:
+            marketplace_id:
+              type: string
+              example: "012345678901"
+            name:
+              type: string
+              example: Producer Name
+            contact_email:
+              type: string
+              example: user@example.com
+        qty:
+          type: number
+          example: 1
+        total_value:
+          type: number
+          example: 358.8
+        type:
+          type: string
+          example: plan
+        unit_value:
+          type: number
+          example: 358.8
